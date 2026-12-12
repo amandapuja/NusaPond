@@ -66,7 +66,28 @@ function panjangSegmen(titik, tertutup) {
   return { seg, total };
 }
 
-function Orang({ rute, kecepatan, fase, warnaBaju, warnaTopi, offset }) {
+function buatLabelNama(nama) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(12, 26, 34, 0.72)';
+  g.beginPath();
+  g.roundRect ? g.roundRect(6, 10, 244, 44, 14) : g.rect(6, 10, 244, 44);
+  g.fill();
+  g.font = 'bold 30px sans-serif';
+  g.fillStyle = '#EAF6FA';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(nama, 128, 33);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(0.92, 0.23, 1);
+  return sp;
+}
+
+function Orang({ rute, kecepatan, fase, warnaBaju, warnaTopi, offset, nama }) {
   const grup = useRef();
   const kakiKiri = useRef();
   const kakiKanan = useRef();
@@ -108,11 +129,14 @@ function Orang({ rute, kecepatan, fase, warnaBaju, warnaTopi, offset }) {
     if (tanganKanan.current) tanganKanan.current.rotation.x = ayun * 0.7;
   });
 
+  const label = useMemo(() => buatLabelNama(nama), [nama]);
+
   return (
     <group ref={grup}>
+      <primitive object={label} position={[0, 1.62, 0]} />
       {/* badan */}
       <mesh position-y={0.72} castShadow={false}>
-        <capsuleGeometry args={[0.16, 0.34, 4, 8]} />
+        <capsuleGeometry args={[0.175, 0.34, 4, 8]} />
         <meshStandardMaterial color={warnaBaju} roughness={0.85} />
       </mesh>
       {/* kepala + topi penjaga */}
@@ -125,11 +149,11 @@ function Orang({ rute, kecepatan, fase, warnaBaju, warnaTopi, offset }) {
         <meshStandardMaterial color={warnaTopi} roughness={0.7} />
       </mesh>
       {/* lengan */}
-      <mesh ref={tanganKiri} position={[-0.215, 0.78, 0]}>
+      <mesh ref={tanganKiri} position={[-0.238, 0.78, 0]}>
         <boxGeometry args={[0.075, 0.30, 0.075]} />
         <meshStandardMaterial color={warnaBaju} roughness={0.85} />
       </mesh>
-      <mesh ref={tanganKanan} position={[0.215, 0.78, 0]}>
+      <mesh ref={tanganKanan} position={[0.238, 0.78, 0]}>
         <boxGeometry args={[0.075, 0.30, 0.075]} />
         <meshStandardMaterial color={warnaBaju} roughness={0.85} />
       </mesh>
@@ -156,6 +180,7 @@ export default function Pekerja() {
         offset={0.32}
         warnaBaju="#2F6E8F"
         warnaTopi="#E9C46A"
+        nama="Rifki"
       />
       <Orang
         // arah berlawanan pada cincin yang sama (tetap di jalur, tidak memotong kolam)
@@ -165,6 +190,7 @@ export default function Pekerja() {
         offset={-0.30}
         warnaBaju="#3E7A5B"
         warnaTopi="#D8D3C5"
+        nama="Syahrival"
       />
     </group>
   );

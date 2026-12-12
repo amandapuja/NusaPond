@@ -19,3 +19,13 @@ Perubahan nyata:
 5. `engine.js` — `maju()` dibatasi 12 ms per panggilan; sisa langkah tetap di `_sisa` (determinisme terjaga, UI tidak beku 1,4 s).
 
 Tidak diubah: logika simulasi/AI/interlock, kontrak `aksi`, struktur view, build single-file offline.
+
+## NPC penjaga (permintaan lanjutan)
+
+`src/views/twin/lingkungan/Pekerja.jsx` — 2 penjaga laki-laki (Rifki, Syahrival) berjalan di cincin inspeksi yang sama dengan jalan beton:
+- Rute = polyline `RING` (x ±10,2; z −11,5…9,6) dari jaringan jalan di `Lingkungan.jsx`.
+- Offset lateral 0,32 m / −0,30 m (di dalam lebar jalan 1,5 m) agar tidak bertumpuk; arah berlawanan.
+- Tidak memotong kolam (jarak cincin ke pusat 6,7 m vs radius 3 m), bangunan, pagar, atau unit limbah.
+- Animasi: 1 `useFrame` untuk dua orang, tanpa alokasi objek per frame; ayunan kaki/tangan + bob halus.
+- Label nama memakai sprite canvas 256×64 (tidak menambah dependency).
+- Biaya: draw call 374 → 390, FPS desktop tetap 60,1.

@@ -14,7 +14,9 @@ import { OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { PALET, RAMP, STATUS } from '../../ui/warna.js';
 import { INFO_STATE } from '../../sim/konstanta.js';
-import { PenyesuaiAdaptif, kualitasSaatIni } from '../../graphics/adaptif.js';
+import { PenyesuaiAdaptif, pakaiAdaptif, TINGKAT } from '../../graphics/adaptif.js';
+import PermukaanAirGPU from './air/PermukaanAir.jsx';
+import Lingkungan from './lingkungan/Lingkungan.jsx';
 
 const AIR_DASAR = new THREE.Color(PALET.teal);
 const WARNA_STATE = {
@@ -620,7 +622,7 @@ function TiangCincin({ tiang, r, tinggiDinding }) {
 }
 
 // ---------- Kolam Lingkaran (Bundar Terpal Cekung) ----------
-function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
+function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
   const r = radiusKolam(k);
   const tinggiDinding = k.geom.kedalamanM + 0.28;
   const tinggiAir = Math.max(0.12, k.geom.kedalamanM * (k.air.volumeL / k.geom.V0));
@@ -679,8 +681,8 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
           <meshStandardMaterial color="#594426" transparent opacity={0.45 + 0.5 * lumpur} />
         </mesh>
 
-        {/* Permukaan air bergelombang */}
-        <PermukaanAir k={k} r={r} tinggiAir={tinggiAir} warna={air} />
+        {/* Permukaan air bergelombang (GPU) */}
+        <PermukaanAirGPU k={k} r={r} tinggiAir={tinggiAir} warna={air} segmen={kualitas?.airSeg || 56} />
       </group>
 
       {/* Animasi biota, gelembung aerator & arus spiral di dalam kolam */}
@@ -1105,6 +1107,8 @@ function Tanah() {
 }
 
 export default function Adegan({ sim, tick, idKolam, onPilih, label = true, fokusKamera = null }) {
+  const { tier } = pakaiAdaptif();
+  const kualitas = TINGKAT[tier] || TINGKAT[2];
   const lay = tataLetak(sim);
   const G = [lay.gateway[0], 2.1, lay.gateway[1]];
   const awanPos = [lay.gateway[0], lay.gateway[1] + 0.5];
@@ -1123,6 +1127,7 @@ export default function Adegan({ sim, tick, idKolam, onPilih, label = true, foku
           <PenyesuaiAdaptif />
           <Langit sim={sim} />
           <Tanah />
+          <Lingkungan kualitas={kualitas} />
           <AwanLangit sim={sim} />
           <Hujan sim={sim} />
           <ProyektorLabelTwin reg={labelReg} />
@@ -1136,6 +1141,7 @@ export default function Adegan({ sim, tick, idKolam, onPilih, label = true, foku
               terpilih={k.id === idKolam}
               onPilih={onPilih}
               label={label}
+              kualitas={kualitas}
             />
           ))}
           {sim.kolam.map((k, i) => (

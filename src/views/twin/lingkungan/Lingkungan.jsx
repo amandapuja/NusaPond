@@ -702,13 +702,13 @@ export function susunVegetasi(faktor = 1) {
 // Garis pantai diagonal x + z = -62: sejajar bidang pandang kamera overview
 // (kamera menghadap sudut -X/-Z), sehingga laut terbaca sebagai latar.
 const PANTAI = {
-  c: [-31, -31],
+  c: [-13, -13],
   u: [Math.SQRT1_2, -Math.SQRT1_2],  // sepanjang garis pantai
   m: [-Math.SQRT1_2, -Math.SQRT1_2], // menuju laut
   selebar: 9,
   panjang: 620,
   kedalaman: 900,
-  garis: -62,
+  garis: -26,
 };
 
 function titikPantai(t, s) {

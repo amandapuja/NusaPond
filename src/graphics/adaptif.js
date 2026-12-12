@@ -122,8 +122,10 @@ export function PenyesuaiAdaptif({ debug = false }) {
 
   useEffect(() => {
     const k = TIER[state.tier];
-    const asli = dprRef.current || 1;
-    const final = Math.max(0.6, Math.min(asli, asli * k.dpr));
+    // dpr di sini adalah rasio terhadap CSS pixel, BUKAN pengali devicePixelRatio.
+    // Di perangkat DPR 3, tier 0 harus benar-benar menurunkan resolusi render.
+    const asli = Math.min(window.devicePixelRatio || 1, 2);
+    const final = Math.max(0.55, Math.min(asli, k.dpr));
     try {
       gl.setPixelRatio(final);
       gl.setSize(size.width, size.height, false);

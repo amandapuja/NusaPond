@@ -47,3 +47,8 @@
 @media (max-width: 1279.98px) { .v-limbah-stat { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v-limbah-tiga { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1099.98px) { .v-limbah-dua, .v-limbah-tiga { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 719.98px) { .v-limbah-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Ilustrasi alur pada penampang: katup berputar & air berkilau saat demo aktif */
+.v-limbah-katup-bilah[data-demo='true'] { transform-box: fill-box; transform-origin: center; animation: vl-katup 2.2s ease-in-out infinite; }
+@keyframes vl-katup { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+.v-limbah-demo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: var(--fs-xs); color: var(--ink-3); }

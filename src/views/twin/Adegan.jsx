@@ -693,12 +693,12 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
 
       {/* Cincin pilih kolam (lingkaran) & karantina siber */}
       {terpilih && (
-        <mesh rotation-x={-Math.PI / 2} position-y={0.03}>
-          <ringGeometry args={[r + 0.38, r + 0.54, 64]} />
+        <mesh rotation-x={-Math.PI / 2} position-y={0.036}>
+          <ringGeometry args={[r + 0.46, r + 0.62, 64]} />
           <meshBasicMaterial color={RAMP.teal[300]} side={THREE.DoubleSide} />
         </mesh>
       )}
-      <CincinIsolasi aktif={nodeTerisolasi} r={r + 0.16} />
+      <CincinIsolasi aktif={nodeTerisolasi} r={r + 0.24} />
 
       {/* Node ESP32 + Rak Probe */}
       <group position={pNode}>
@@ -1095,15 +1095,6 @@ function Langit({ sim }) {
       />
       {siang <= 0.15 && <pointLight position={[0, 10, 0]} intensity={14} distance={40} color="#FFEBC2" />}
     </>
-  );
-}
-
-function Tanah() {
-  return (
-    <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-      <planeGeometry args={[240, 240]} />
-      <meshStandardMaterial color="#83A152" roughness={0.96} />
-    </mesh>
   );
 }
 

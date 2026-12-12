@@ -460,8 +460,8 @@ function gerbang(pBeton, pLogam, pPapan, pTeks) {
 
   const zPapan = gz + 0.14;
   pPapan.kotak(0, 4.08, zPapan, 5.2, 1.16, 0.16);
-  tulisTeks(pTeks, 'NusaPond', 0, 4.08, 0.088, zPapan + 0.085, 1);
-  tulisTeks(pTeks, 'NusaPond', 0, 4.08, 0.088, zPapan - 0.085, -1);
+  tulisTeks(pTeks, 'NusaPond', 0, 4.08, 0.088, zPapan + 0.095, 1);
+  tulisTeks(pTeks, 'NusaPond', 0, 4.08, 0.088, zPapan - 0.095, -1);
 
   // dua daun gerbang terbuka ke dalam
   daunGerbang(pLogam, -3.05, gz, 1.05);
@@ -757,7 +757,7 @@ function pesisir(pasir, laut, horizon, bukitDekat, bukitJauh) {
   const p2 = titikPantai(L, -S);
   const p3 = titikPantai(L, 0);
   const p4 = titikPantai(-L, 0);
-  pasir.quadAtas([p1[0], 0.004, p1[1]], [p2[0], 0.004, p2[1]], [p3[0], 0.05, p3[1]], [p4[0], 0.05, p4[1]]);
+  pasir.quadAtas([p1[0], 0.010, p1[1]], [p2[0], 0.010, p2[1]], [p3[0], 0.05, p3[1]], [p4[0], 0.05, p4[1]]);
 
   // laut
   const q3 = titikPantai(L, D);
@@ -850,7 +850,7 @@ export function buatGeometriLingkungan() {
 function buatMaterial() {
   return {
     jalan: new THREE.MeshStandardMaterial({ color: '#A6A294', roughness: 0.98, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
-    apron: new THREE.MeshStandardMaterial({ color: '#BDB8A7', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+    apron: new THREE.MeshStandardMaterial({ color: '#BDB8A7', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
     dinding: new THREE.MeshStandardMaterial({ color: '#EDE6D2', roughness: 0.86 }),
     atap: new THREE.MeshStandardMaterial({ color: '#8A5A44', roughness: 0.82 }),
     bukaan: new THREE.MeshStandardMaterial({ color: '#394743', roughness: 0.6, metalness: 0.25 }),

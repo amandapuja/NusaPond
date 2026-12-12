@@ -29,3 +29,15 @@ Tidak diubah: logika simulasi/AI/interlock, kontrak `aksi`, struktur view, build
 - Animasi: 1 `useFrame` untuk dua orang, tanpa alokasi objek per frame; ayunan kaki/tangan + bob halus.
 - Label nama memakai sprite canvas 256×64 (tidak menambah dependency).
 - Biaya: draw call 374 → 390, FPS desktop tetap 60,1.
+
+## Perbaikan flicker permukaan jalan (z-fighting)
+
+Akar masalah: tiga bidang tanah hampir koplanar (plane 240×240 @ y −0,01 dan tanah luar 520×520 @ y −0,03) + jalan hanya 12 mm di atasnya + kamera default `near 0,1 / far 1000`. Resolusi depth 24-bit: `dz ≈ 1,19e-7 · z²` → 0,048 mm @20 m, 0,322 mm @52 m, sehingga garis jalan jatuh di dalam noise depth saat kamera bergerak. Polygon offset jalan dan peron identik (−2/−4) sehingga saling meniadakan.
+
+Perbaikan:
+- `Tanah` (240×240) dihapus; tanah luar jadi satu-satunya bidang (y −0,02, polygonOffset +2/+4).
+- Kamera `near 0,5 / far 800` (rasio 1.600× vs 10.000×).
+- Jalan y 0,030 (polygonOffset −2/−4); peron y 0,048 (offset −3/−6, dibedakan); pasir tepi 0,010; teks papan nama 0,095; cincin pilih 0,036; cincin isolasi digeser radial (r+0,24) agar tidak berimpit dengan cincin pilih (r+0,46…0,62).
+
+Verifikasi: audit depth — tidak ada pasangan ΔY < 30 mm dengan bbox bertumpuk kecuali dua yang margin >200× resolusi depth; regresi 9 rute 0 error; deploy staging.
+Keterbatasan: uji gerak otomatis di Chrome headless tidak valid (input orbit tidak sampai ke canvas; 15 frame identik), sehingga verifikasi gerak bergantung pada pengujian manual dan worker QA independen.

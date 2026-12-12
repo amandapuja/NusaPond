@@ -1,4 +1,4 @@
-# AquaSentra — Web Digital Twin Akuakultur Cerdas (KLIKSTART 4.0)
+# NusaPond— Web Digital Twin Akuakultur Cerdas (KLIKSTART 4.0)
 
 > “AquaSentra” hanya nama kerja (lihat `src/config/brand.js`). Kebutuhan dari `docs/PRD.txt`, kontrak teknis di `docs/SPEC.md`.
 

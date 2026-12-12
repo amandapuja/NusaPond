@@ -1084,7 +1084,7 @@ function Langit({ sim }) {
   return (
     <>
       <color attach="background" args={[langit]} />
-      <fog attach="fog" args={[langit, 52, 130]} />
+      <fog attach="fog" args={[langit, 70, 260]} />
       <ambientLight intensity={0.65 + 0.35 * siang} color={siang > 0.08 ? '#ffffff' : '#A9D2E6'} />
       <hemisphereLight args={['#EAFBFC', '#638042', 0.55 + 0.3 * siang]} />
       <directionalLight

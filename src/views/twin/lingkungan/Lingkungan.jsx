@@ -28,8 +28,8 @@ const ZONA_KOLAM = 3.6;          // zona kosong wajib di sekitar pusat kolam
 const LIMBAH = [0, 11.4];
 const GATEWAY = [-11.8, 0];
 const CINCIN = { x: 10.2, zBawah: -11.5, zAtas: 9.6 };
-const PAGAR_R = 24;
-const GERBANG_Z = 23.76;         // 24 * sin(82°) — pilar gerbang di lingkaran pagar
+const PAGAR_R = 18;
+const GERBANG_Z = 17.83;         // 18 * sin(82°) — pilar gerbang di lingkaran pagar
 
 export const TATA = {
   kolam: KOLAM,
@@ -360,7 +360,7 @@ function susunTiangPagar() {
     const a = (i / jumlah) * TAU;
     const x = Math.cos(a) * PAGAR_R;
     const z = Math.sin(a) * PAGAR_R;
-    if (z > 22.4 && Math.abs(x) < 3.9) continue; // bukaan gerbang
+    if (z > 16.4 && Math.abs(x) < 3.9) continue; // bukaan gerbang
     hasil.push({ x, y: 0, z, rot: a });
   }
   return hasil;
@@ -368,7 +368,7 @@ function susunTiangPagar() {
 
 function geometriTiangPagar() {
   const p = Pembangun();
-  p.tabung([{ x: 0, y: 0, z: 0, r: 0.085 }, { x: 0, y: 1.02, z: 0, r: 0.075 }, { x: 0, y: 1.92, z: 0, r: 0.065 }], 6, true);
+  p.tabung([{ x: 0, y: 0, z: 0, r: 0.115 }, { x: 0, y: 1.15, z: 0, r: 0.10 }, { x: 0, y: 2.10, z: 0, r: 0.088 }], 6, true);
   return p.build();
 }
 
@@ -385,7 +385,7 @@ function geometriKawatPagar() {
       const z0 = Math.sin(a0) * PAGAR_R;
       const x1 = Math.cos(a1) * PAGAR_R;
       const z1 = Math.sin(a1) * PAGAR_R;
-      if (z0 > 22.4 && z1 > 22.4 && Math.abs(x0) < 3.9 && Math.abs(x1) < 3.9) continue;
+      if (z0 > 16.4 && z1 > 16.4 && Math.abs(x0) < 3.9 && Math.abs(x1) < 3.9) continue;
       titik.push(x0, y, z0, x1, y, z1);
     }
   }

@@ -17,6 +17,7 @@ import { INFO_STATE } from '../../sim/konstanta.js';
 import { PenyesuaiAdaptif, pakaiAdaptif, TINGKAT } from '../../graphics/adaptif.js';
 import PermukaanAirGPU from './air/PermukaanAir.jsx';
 import Lingkungan from './lingkungan/Lingkungan.jsx';
+import Pekerja from './lingkungan/Pekerja.jsx';
 
 const AIR_DASAR = new THREE.Color(PALET.teal);
 const WARNA_STATE = {
@@ -1128,6 +1129,7 @@ export default function Adegan({ sim, tick, idKolam, onPilih, label = true, foku
           <Langit sim={sim} />
           <Tanah />
           <Lingkungan kualitas={kualitas} />
+          <Pekerja />
           <AwanLangit sim={sim} />
           <Hujan sim={sim} />
           <ProyektorLabelTwin reg={labelReg} />

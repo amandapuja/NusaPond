@@ -59,7 +59,8 @@ const DAFTAR_JALUR = [
   { titik: [[CINCIN.x, CINCIN.zBawah], [-CINCIN.x, CINCIN.zBawah]], lebar: 1.5 },
   { titik: [[-CINCIN.x, CINCIN.zBawah], [-CINCIN.x, CINCIN.zAtas]], lebar: 1.5 },
   // jalan masuk dari gerbang, memutari unit limbah
-  { titik: [[0, GERBANG_Z], [0, 15.8], [7.4, 11.2], [7.4, 10.35]], lebar: 2.2 },
+  // jalur masuk: dari gerbang menyambung tepat ke sudut cincin (10,2; 9,6)
+  { titik: [[0, GERBANG_Z], [0, 15.6], [3.2, 13.6], [7.2, 11.4], [CINCIN.x, CINCIN.zAtas]], lebar: 2.2 },
   // lintasan servis gudang pakan (sejajar pintu rol)
   { titik: [[-10.95, 8.5], [-12.55, 8.5]], lebar: 1.3 },
   ...SPUR.map((titik) => ({ titik, lebar: 1.4 })),

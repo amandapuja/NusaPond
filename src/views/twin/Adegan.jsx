@@ -457,24 +457,32 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
   const tolakTerakhir = useRef(k.stat?.tolakManual || 0);
   const waktuTolak = useRef(-9);
 
-  const N = 36;
+  const N = 44;
   const data = useMemo(() => ({
     pos: new Float32Array(N * 3),
     f: Float32Array.from({ length: N }, () => Math.random()),
   }), []);
 
+  const waktuMakan = useRef(-99);
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
+    if (k.akt.servo) waktuMakan.current = t;
     const g = peletRef.current;
     if (g) {
-      g.visible = Boolean(k.akt.servo);
-      if (g.visible) {
+      // Tetap terlihat 3 detik setelah servo berhenti, supaya pancurannya terbaca.
+      const aktif = Boolean(k.akt.servo) || (t - waktuMakan.current) < 3.0;
+      g.visible = aktif;
+      if (aktif) {
+        const atas = pFeeder[1] - 0.25;
         for (let i = 0; i < N; i++) {
-          data.f[i] = (data.f[i] + dt * 1.45) % 1;
+          data.f[i] = (data.f[i] + dt * 1.15) % 1;
           const f = data.f[i];
-          data.pos[i * 3] = pFeeder[0] * (1 - f * 0.58) + Math.sin(i * 1.7) * 0.34 * f;
-          data.pos[i * 3 + 1] = (pFeeder[1] - 0.25) - f * (pFeeder[1] - 0.25 - tinggiAir);
-          data.pos[i * 3 + 2] = pFeeder[2] * (1 - f * 0.58) + Math.cos(i * 1.7) * 0.34 * f;
+          const sebar = 0.20 + 0.55 * f;
+          data.pos[i * 3] = pFeeder[0] * (1 - f * 0.30) + Math.sin(i * 1.7) * sebar;
+          // Lintasan parabola: naik sedikit dari corong lalu jatuh ke air.
+          const y = atas + 0.34 * f - 1.75 * f * f;
+          data.pos[i * 3 + 1] = Math.max(tinggiAir - 0.02, y);
+          data.pos[i * 3 + 2] = pFeeder[2] * (1 - f * 0.30) + Math.cos(i * 1.7) * sebar;
         }
         g.geometry.attributes.position.needsUpdate = true;
       }
@@ -517,7 +525,7 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
       {/* Pelet pakan */}
       <points ref={peletRef}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[data.pos, 3]} /></bufferGeometry>
-        <pointsMaterial size={0.11} color="#B47330" />
+        <pointsMaterial size={0.135} color="#C8883A" transparent opacity={0.95} depthWrite={false} />
       </points>
       {/* Gembok 3D Safety Interlock */}
       <group ref={gembokRef} position={[pFeeder[0], pFeeder[1] + 0.68, pFeeder[2]]} visible={false}>
@@ -632,7 +640,8 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
   const terkunci = sim.terkunci(k);
   const nodeTerisolasi = Boolean(k.terisolasi || sim.keamanan.terisolasi?.(k.id));
   const sudutNode = Math.PI / 4;
-  const pNode = [Math.cos(sudutNode) * (r + 0.36), 0, Math.sin(sudutNode) * (r + 0.36)];
+  // Rak node diletakkan DI DALAM bibir kolam agar probe benar-benar masuk air.
+  const pNode = [Math.cos(sudutNode) * (r - 0.38), 0, Math.sin(sudutNode) * (r - 0.38)];
   const sudutFeeder = (3 * Math.PI) / 4;
   const pFeeder = [Math.cos(sudutFeeder) * (r - 0.22), tinggiDinding + 0.92, Math.sin(sudutFeeder) * (r - 0.22)];
   const lumpur = Math.min(1, (k.air.lumpurKg || 0) / 25);
@@ -718,12 +727,18 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
           <boxGeometry args={[0.52, 0.04, 0.12]} />
           <meshStandardMaterial color="#cfd8dc" />
         </mesh>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <mesh key={i} position={[-0.46 + i * 0.055, tinggiDinding - 0.35, -0.46 + i * 0.055]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.9, 6]} />
-            <meshStandardMaterial color={[PALET.biru, '#263238', '#90a4ae', PALET.hijau, PALET.toska][i]} />
-          </mesh>
-        ))}
+        {[0, 1, 2, 3, 4].map((i) => {
+          // Probe menjulur dari bibir kolam sampai DI BAWAH permukaan air.
+          const atas = tinggiDinding + 0.10;
+          const bawah = Math.max(0.08, tinggiAir - 0.34);
+          const panjang = Math.max(0.25, atas - bawah);
+          return (
+            <mesh key={i} position={[-0.16 + i * 0.08, (atas + bawah) / 2, -0.16 + i * 0.08]}>
+              <cylinderGeometry args={[0.019, 0.019, panjang, 8]} />
+              <meshStandardMaterial color={[PALET.biru, '#263238', '#90a4ae', PALET.hijau, PALET.toska][i]} metalness={0.35} roughness={0.45} />
+            </mesh>
+          );
+        })}
       </group>
 
       {/* Auto-feeder + pelet + gembok interlock */}
@@ -841,8 +856,38 @@ function UnitLimbah3D({ sim, pos, label }) {
       ))}
       <mesh position-y={yF}>
         <cylinderGeometry args={[rAtas, rBawah, hF, 36, 1, true]} />
-        <meshStandardMaterial color="#d9e6e8" metalness={0.55} roughness={0.22} transparent opacity={0.42} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#d9e6e8" metalness={0.55} roughness={0.22} transparent opacity={0.54} side={THREE.DoubleSide} />
       </mesh>
+      {/* Detail alat: bibir corong, rusuk, saringan bertingkat, pompa */}
+      <mesh position-y={yF + hF / 2} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[rAtas, 0.038, 8, 40]} />
+        <meshStandardMaterial color="#b0bec5" metalness={0.72} roughness={0.28} />
+      </mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const a = (i / 6) * Math.PI * 2;
+        return (
+          <mesh key={`rib${i}`} position={[Math.cos(a) * rAtas * 0.74, yF, Math.sin(a) * rAtas * 0.74]} rotation-y={-a}>
+            <boxGeometry args={[0.034, hF * 0.96, 0.022]} />
+            <meshStandardMaterial color="#90a4ae" metalness={0.55} roughness={0.42} />
+          </mesh>
+        );
+      })}
+      {[0, 1, 2].map((i) => (
+        <mesh key={`sr${i}`} position-y={yF - hF * 0.22 + i * 0.13} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[rBawah + (rAtas - rBawah) * 0.42 - i * 0.05, 0.013, 6, 26]} />
+          <meshStandardMaterial color="#cfd8dc" metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      <group position={[-0.98, 0.26, 0.34]}>
+        <mesh>
+          <boxGeometry args={[0.44, 0.44, 0.38]} />
+          <meshStandardMaterial color={PALET.biru} metalness={0.45} roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.29, 0]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.20, 10]} />
+          <meshStandardMaterial color="#607d8b" />
+        </mesh>
+      </group>
       {isi > 0.01 && (
         <mesh position-y={yF - hF / 2 + hCair / 2}>
           <cylinderGeometry args={[rCair, rBawah, hCair, 32]} />

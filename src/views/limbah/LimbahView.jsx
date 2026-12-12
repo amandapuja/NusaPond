@@ -135,7 +135,14 @@ export default function LimbahView({ sim, aksi }) {
           <Penampang L={L} />
           <div className="v-limbah-demo">
             <span>Animasi mengikuti state simulasi: cairan, endapan, debit, dan katup bergerak sesuai proses nyata.</span>
-            <Tombol ukuran="kecil" varian="utama" ikon="play" onClick={() => { const r = sim.skenario('mampetParah'); aksi.toast({ level: 'aman', judul: 'Siklus filtrasi dijalankan', isi: r?.pesan || 'Endapan menutup pori saringan — amati alur, katup, dan pengaduk.' }); aksi.segarkan(); }}>
+            <Tombol ukuran="kecil" varian="utama" ikon="play" onClick={() => {
+              // Percepatan simulasi diturunkan dulu supaya tahapan siklus terbaca,
+              // bukan melompat dalam 4 detik.
+              aksi.aturKecepatan?.(10);
+              const r = sim.skenario('mampetParah');
+              aksi.toast({ level: 'aman', judul: 'Siklus filtrasi dijalankan (10× diperlambat)', isi: r?.pesan || 'Endapan menutup pori saringan — amati alur, katup, dan pengaduk.' });
+              aksi.segarkan();
+            }}>
               Jalankan siklus filtrasi
             </Tombol>
           </div>

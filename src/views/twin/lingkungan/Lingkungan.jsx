@@ -286,7 +286,7 @@ function jalur(p, titik, lebar, y) {
   }
 }
 
-function peron(p, cx, cz, r, sisi = 8, y = 0.03) {
+function peron(p, cx, cz, r, sisi = 8, y = 0.048) {
   const pusat = [cx, y, cz];
   for (let i = 0; i < sisi; i += 1) {
     const a0 = (i / sisi) * TAU;
@@ -806,7 +806,7 @@ export function buatGeometriLingkungan() {
 
   for (let i = 0; i < DAFTAR_JALUR.length; i += 1) {
     const j = DAFTAR_JALUR[i];
-    jalur(jalan, j.titik, j.lebar, 0.012);
+    jalur(jalan, j.titik, j.lebar, 0.030);
   }
   for (let i = 0; i < PERON.length; i += 1) {
     peron(apron, PERON[i][0], PERON[i][1], PERON[i][2]);
@@ -818,7 +818,7 @@ export function buatGeometriLingkungan() {
   gerbang(apron, logam, papan, teks);
 
   // hamparan tanah luar (240×240 milik Adegan tetap di atasnya)
-  tanahLuar.quadAtas([-260, -0.03, -260], [260, -0.03, -260], [260, -0.03, 260], [-260, -0.03, 260]);
+  tanahLuar.quadAtas([-260, -0.02, -260], [260, -0.02, -260], [260, -0.02, 260], [-260, -0.02, 260]);
   pesisir(pasir, laut, horizon, bukitDekat, bukitJauh);
 
   return {
@@ -849,8 +849,8 @@ export function buatGeometriLingkungan() {
 // ---------- Material ----------
 function buatMaterial() {
   return {
-    jalan: new THREE.MeshStandardMaterial({ color: '#A6A294', roughness: 0.98, metalness: 0.02 }),
-    apron: new THREE.MeshStandardMaterial({ color: '#BDB8A7', roughness: 0.95 }),
+    jalan: new THREE.MeshStandardMaterial({ color: '#A6A294', roughness: 0.98, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+    apron: new THREE.MeshStandardMaterial({ color: '#BDB8A7', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
     dinding: new THREE.MeshStandardMaterial({ color: '#EDE6D2', roughness: 0.86 }),
     atap: new THREE.MeshStandardMaterial({ color: '#8A5A44', roughness: 0.82 }),
     bukaan: new THREE.MeshStandardMaterial({ color: '#394743', roughness: 0.6, metalness: 0.25 }),
@@ -858,7 +858,7 @@ function buatMaterial() {
     papan: new THREE.MeshStandardMaterial({ color: '#1F4C42', roughness: 0.72 }),
     teks: new THREE.MeshBasicMaterial({ color: '#F6F1DF', toneMapped: false }),
     pasir: new THREE.MeshStandardMaterial({ color: '#D8C9A2', roughness: 1 }),
-    tanahLuar: new THREE.MeshStandardMaterial({ color: '#6D8B47', roughness: 1 }),
+    tanahLuar: new THREE.MeshStandardMaterial({ color: '#6D8B47', roughness: 1, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
     laut: new THREE.MeshStandardMaterial({
       color: '#2F6F7E', roughness: 0.42, metalness: 0.12, fog: false,
     }),

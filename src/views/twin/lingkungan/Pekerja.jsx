@@ -17,7 +17,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const CINCIN = { x: 10.2, zBawah: -11.5, zAtas: 9.6 };
-const Y_JALAN = 0.012;
+const Y_JALAN = 0.030;
 
 // Cincin inspeksi (searah jarum jam bila dilihat dari atas).
 const RING = [

@@ -727,6 +727,10 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
           <boxGeometry args={[0.52, 0.04, 0.12]} />
           <meshStandardMaterial color="#cfd8dc" />
         </mesh>
+        <mesh position={[0, tinggiDinding + 0.05, 0]}>
+          <sphereGeometry args={[0.06, 10, 8]} />
+          <meshStandardMaterial color="#263238" metalness={0.3} roughness={0.6} />
+        </mesh>
         {[0, 1, 2, 3, 4].map((i) => {
           // Probe menjulur dari bibir kolam sampai DI BAWAH permukaan air.
           const atas = tinggiDinding + 0.10;
@@ -734,7 +738,7 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label, kualitas }) {
           const panjang = Math.max(0.25, atas - bawah);
           return (
             <mesh key={i} position={[-0.16 + i * 0.08, (atas + bawah) / 2, -0.16 + i * 0.08]}>
-              <cylinderGeometry args={[0.019, 0.019, panjang, 8]} />
+              <cylinderGeometry args={[0.03, 0.03, panjang, 10]} />
               <meshStandardMaterial color={[PALET.biru, '#263238', '#90a4ae', PALET.hijau, PALET.toska][i]} metalness={0.35} roughness={0.45} />
             </mesh>
           );

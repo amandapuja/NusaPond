@@ -56,8 +56,10 @@ src/
   ui/                        primitif UI bersama (Ikon, Kartu, Lencana, StatTile, GrafikGaris, Segmen, Tabel, Modal, format.js, Logo)
   styles/                    tokens.css, base.css, komponen.css, shell.css
   views/<id>/                satu folder per tampilan (komponen + css sendiri)
+  perangkat/                 emulator firmware ESP32, metadata 27 komponen BOM 8.2, spek UNO Q, tekstur layar TFT
   chat/                      Chatbot + Demo Juri
   App.jsx, main.jsx
+firmware/                    aset firmware PRD: node-esp32 (sketch.ino, diagram.json, libraries.txt) & gateway-unoq (gateway_mpu.py, gateway_stm32.ino)
 ml/                          skrip Node: dataset, pelatihan model, uji skenario
 docs/SPEC.md                 dokumen ini
 ```
@@ -177,7 +179,7 @@ Prioritas state kolam: `SECURITY_ISOLATION` > `CLEANING` > `PH_RECOVERY` > `AERA
 - **App shell** (`src/App.jsx`): membuat `Simulator` (useRef), loop `setInterval` 100 ms → `sim.maju(dtNyata × kecepatan)`; state `tick`
   diperbarui ±4 Hz untuk re-render. Kecepatan dari `KECEPATAN`. Jeda/lanjut, reset (seed baru), ganti skala/konfigurasi (buat ulang sim),
   timelapse 24 jam/7 hari, penerapan `sim.saranKecepatan` bila `opsiSistem.autoLambat`.
-- **Routing hash**: `#/twin`, `#/budidaya`, `#/ai`, `#/keamanan`, `#/limbah`, `#/gateway`, `#/kalibrasi`, `#/notifikasi`, `#/bisnis` (default `twin`).
+- **Routing hash**: `#/twin`, `#/budidaya`, `#/ai`, `#/keamanan`, `#/limbah`, `#/gateway`, `#/perangkat`, `#/kalibrasi`, `#/notifikasi`, `#/bisnis` (default `twin`).
 - **Tata letak**: sidebar kiri (brand + navigasi ber-ikon + titik status), header atas (judul halaman, jam simulasi Hari/DOC/jam, chip cuaca,
   chip internet Online/Offline + Mbps, chip keamanan, lonceng notifikasi + jumlah belum dibaca, play/pause, kecepatan, menu lain).
   < 900 px: sidebar menjadi bar navigasi bawah, grid menumpuk (web responsif — PRD).
@@ -204,7 +206,8 @@ Prioritas state kolam: `SECURITY_ISOLATION` > `CLEANING` > `PH_RECOVERY` > `AERA
 | `ai` | AI & Cuaca | Model NH3: metrik (F1, presisi, recall, confusion), feature importance, uji "bagaimana jika" 7 fitur (termasuk DO/tanpa DO), kurva risiko vs pH. AI Prakiraan Cuaca: kondisi kini, strip 24 jam, peringatan dini + dampak (ΔpH, Δsuhu, ΔDO) + rekomendasi, akurasi prakiraan, catatan hemat biaya (tanpa API berbayar). |
 | `keamanan` | Keamanan Siber | Inventaris Device DNA, monitor trafik (pps, Mbps), skor anomali per perangkat (Isolation Forest), timeline insiden & isolasi otomatis, decoy/honeypot + tangkapan, fault detection, tombol simulasi serangan, indikator 0 eksposur IP publik, tombol Pulihkan. |
 | `limbah` | Unit Limbah | Penampang SVG animasi corong (Gambar 3): cairan, endapan, saringan, katup bawah, waterflow (Q = F/K), stirrer; diagram alir 6 langkah yang menyala sesuai state; penghitung siklus (Max Cycle 2–3); grafik debit; tangki POC + float switch; wadah pupuk padat; panen & jual B2B; skenario mampet/tangki penuh. |
-| `gateway` | Gateway Lokal | Mockup layar TFT 3,5" (480×320) / 5" (800×480) berisi status multi-kolam, badge FSM, LED Normal/Warning/Lockout/Security Alert, Online/Offline + Mbps, status limbah & keamanan; panel fisik (tombol Manual Feed per kolam, mute buzzer, LED, buzzer); toggle internet (Dual Online/Offline) + antrean sinkron cloud; log Internal Bus RPC MPU↔STM32; skenario MPU hang. |
+| `gateway` | Gateway Lokal | Mockup layar TFT 3,5" (480×320) / 5" (800×480) berisi status multi-kolam, badge FSM, LED Normal/Warning/Lockout/Security Alert, Online/Offline + Mbps, status limbah & keamanan; panel fisik (tombol Manual Feed per kolam, mute buzzer, LED, buzzer); toggle internet (Dual Online/Offline) + antrean sinkron cloud; log Internal Bus RPC MPU↔STM32; skenario MPU hang; tautan langsung ke UNO Q 3D. |
+| `perangkat` | Perangkat & Skematik | 3 ruang 3D R3F (Node Kolam 3D + X-Ray Wiring + Corong Limbah, Skematik ESP32 27 part BOM 8.2 dari `firmware/node-esp32/diagram.json`, dan Master Gateway UNO Q 4GB Dual-Brain + TFT 3,5–5" + 4 LED FR-15); dual sumber data Live Klaster (sinkron Simulator) & Bench/HIL (slider sensor + preset semua state PRD §7); serial monitor & penampil kode firmware (`firmware/`). |
 | `kalibrasi` | Kalibrasi | Wizard pH 2/3-point (4,01/6,86/9,18 → m, c, R², galat ≤ ±0,15), TDS (342/500 ppm + kompensasi suhu → k), DO (1/2-point), waterflow (uji 1 L → K_flow); simpan `calibration.json` per kolam (localStorage + pratinjau JSON); deteksi drift/datar. |
 | `notifikasi` | Notifikasi | Pusat notifikasi terpadu: filter kategori & level, tandai dibaca, ringkasan per kategori, aksi cepat (lompat ke tampilan terkait). Juga komponen laci `LaciNotifikasi.jsx` untuk header. |
 | `bisnis` | Bisnis & Arsitektur | KPI §3 dengan nilai langsung dari `sim.kpi()`, arsitektur 5 lapisan + dual-brain + topik MQTT live, BOM 8.1–8.3 + kelayakan 8.4, kalkulator BEP interaktif (asumsi berlabel), proposisi nilai, ruang lingkup, persona, roadmap, keputusan terbuka. |

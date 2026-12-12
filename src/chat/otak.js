@@ -14,6 +14,7 @@ const NAV = [
   { id: 'keamanan', kata: ['keamanan', 'siber', 'security', 'dna'] },
   { id: 'limbah', kata: ['limbah', 'corong', 'poc', 'pupuk'] },
   { id: 'gateway', kata: ['gateway', 'layar', 'lcd', 'tft', 'buzzer'] },
+  { id: 'perangkat', kata: ['perangkat', 'skematik', 'wokwi', 'uno q', 'esp32', 'wiring', 'pcb', 'rangkaian'] },
   { id: 'kalibrasi', kata: ['kalibrasi', 'calibration'] },
   { id: 'notifikasi', kata: ['notifikasi', 'notif', 'pemberitahuan'] },
   { id: 'bisnis', kata: ['bisnis', 'bom', 'bep', 'kpi', 'arsitektur', 'biaya'] },
@@ -56,7 +57,7 @@ function ringkasKolam(sim, k) {
   return `${k.nama} (${k.profil.nama}) — ${st}. ${d}pH ${u.ph == null ? 'NULL' : angka(u.ph, 2)}, TDS ${u.tds == null ? 'NULL' : angka(u.tds, 0)} ppm, suhu ${angka(u.suhu, 1)} °C, risiko NH₃ ${angka(k.ai.risiko, 2)}, porsi pakan ${sim.porsiEfektif(k).label}${sim.terkunci(k) ? ` (TERKUNCI: ${sim.alasanKunci(k)})` : ''}.`;
 }
 
-export const SARAN_AWAL = ['Status semua kolam', 'Prakiraan cuaca', 'Beri pakan kolam 1', 'Simulasikan overfeeding kolam 2', 'Putus internet', 'Jalankan Demo Juri'];
+export const SARAN_AWAL = ['Status semua kolam', 'Prakiraan cuaca', 'Beri pakan kolam 1', 'Simulasikan overfeeding kolam 2', 'Putus internet', 'Jalankan Tur 4 Kolam'];
 
 export function jawab(masukan, { sim, aksi, idKolam }) {
   const t = String(masukan || '').toLowerCase().trim();
@@ -69,10 +70,34 @@ export function jawab(masukan, { sim, aksi, idKolam }) {
     };
   }
 
-  if (t.includes('demo')) {
-    if (t.includes('henti') || t.includes('stop')) { aksi.hentikanDemo(); return { teks: 'Demo Juri dihentikan.' }; }
+  if (t.includes('demo') || /\btur\b/.test(t) || t.includes('tour')) {
+    if (t.includes('henti') || t.includes('stop')) { aksi.hentikanDemo(); return { teks: 'Tur Animasi 4 Kolam dihentikan.' }; }
     aksi.jalankanDemo();
-    return { teks: 'Demo Juri dimulai (±3 menit, 5 pilar). Narasi akan muncul di sini.' };
+    return { teks: 'Tur Animasi Klaster 4 Kolam dimulai di Digital Twin 3D. Kamera akan mendekat ke tiap kolam untuk menampilkan animasi simulasi secara langsung.' };
+  }
+
+  // Skip booting komoditas
+  if (t.includes('skip') && t.includes('boot')) {
+    if (aksi.booting) {
+      aksi.skipBooting();
+      return { teks: 'Booting komoditas dilewati — profil baru langsung aktif.' };
+    }
+    return { teks: 'Tidak ada proses booting komoditas yang sedang berlangsung.' };
+  }
+
+  // Perintah langsung ke Perangkat & Skematik 3D (X-Ray / Skematik ESP32 / UNO Q 3D)
+  if (t.includes('x-ray') || t.includes('xray')) {
+    const aktif = !/(mati|tutup|off|nonaktif)/.test(t);
+    aksi.bukaPerangkat({ ruang: 'kolam', xray: aktif });
+    return { teks: aktif ? 'Membuka Node Kolam 3D dengan mode X-Ray Wiring ESP32 aktif.' : 'Membuka Node Kolam 3D dengan mode X-Ray dimatikan.', saran: ['Buka skematik ESP32', 'Buka gateway UNO Q 3D'] };
+  }
+  if (/(uno\s*q|gateway\s*3d|dual.?brain)/.test(t)) {
+    aksi.bukaPerangkat({ ruang: 'gateway' });
+    return { teks: 'Membuka Skematik 3D Master Smart Security Gateway Arduino UNO Q 4GB (Dual-Brain + TFT 3,5–5" + 4 LED FR-15).', saran: ['Simulasikan MPU hang', 'Buka skematik ESP32'] };
+  }
+  if (/(skematik|wokwi|wiring|rangkaian|pcb)/.test(t)) {
+    aksi.bukaPerangkat({ ruang: 'skematik' });
+    return { teks: 'Membuka Skematik 3D Node ESP32 (27 komponen BOM 8.2: ADS1115 16-bit, MOSFET TDS, DS18B20, JSN-SR04T, DO, Aerator & Relay).', saran: ['Buka gateway UNO Q 3D', 'Aktifkan X-Ray'] };
   }
 
   // Internet

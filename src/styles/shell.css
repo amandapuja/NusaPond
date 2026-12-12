@@ -135,7 +135,7 @@
   z-index: var(--z-header);
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   min-height: var(--tinggi-header);
   padding: 10px var(--pad-konten);
   background: color-mix(in srgb, var(--latar) 86%, transparent);
@@ -143,12 +143,23 @@
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   border-bottom: 1px solid var(--garis-lembut);
 }
-.header-judul { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 160px; }
+.header-judul { display: flex; align-items: center; gap: 12px; min-width: 140px; flex: 1 1 180px; overflow: hidden; }
 .header-mark { display: none; }
-.header-judul-teks { min-width: 0; }
+.header-judul-teks { min-width: 0; overflow: hidden; }
 .header-judul h1 { font-size: var(--fs-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-desk { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.header-status { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-status::-webkit-scrollbar { display: none; }
 .header-status > * { flex: none; }
 .header-aksi { display: flex; align-items: center; gap: 6px; flex: none; }
 
@@ -238,16 +249,18 @@
 .lonceng-badge[data-nada='cleaning'] { background: var(--st-cleaning); }
 .menu-catatan { margin: 0; padding: 0 12px 8px; font-size: var(--fs-2xs); color: var(--ink-3); }
 
-@media (max-width: 1439.98px) {
+@media (max-width: 1519.98px) {
   .chip-internet-sisa { display: none; }
 }
-@media (max-width: 1279.98px) {
-  .header-desk { display: none; }
-  .chip-keamanan { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1319.98px) {
+  .header { flex-wrap: wrap; row-gap: 8px; }
+  .header-judul { order: 1; flex: 1 1 200px; }
+  .header-aksi { order: 2; }
+  .header-status { order: 3; flex: 1 1 100%; justify-content: flex-start; padding-bottom: 2px; }
 }
 @media (max-width: 1099.98px) {
   .tombol-demo-teks { display: none; }
-  .chip-cuaca { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip-cuaca { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* ---------- Laci notifikasi ---------- */
@@ -345,7 +358,43 @@
 
 /* ---------- Logo merek (src/ui/Logo.jsx) ---------- */
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); min-width: 0; }
-.logo-mark { flex: none; display: block; }
+.logo-mark-bungkus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 10px;
+  padding: 2px;
+}
+.logo-mark-bungkus.gelap {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
+}
+.logo-mark { width: 100%; height: 100%; object-fit: contain; display: block; }
+.logo-kartu {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  justify-items: center;
+}
+.logo-penuh-img {
+  display: block;
+  width: 100%;
+  max-width: 184px;
+  height: auto;
+  padding: 6px 10px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.22);
+  object-fit: contain;
+}
+.logo-tagline-gelap {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--malam-ink-2);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
 .logo-teks { display: grid; gap: 2px; line-height: 1.1; min-width: 0; }
 .logo-nama { font: 700 19px/1.1 var(--font-judul); letter-spacing: -0.015em; white-space: nowrap; }
 .logo-nama-aksen { color: var(--teal); }
@@ -353,3 +402,59 @@
 .logo-gelap { color: #fff; }
 .logo-gelap .logo-nama-aksen { color: var(--hijau); }
 .logo-gelap .logo-tagline { color: var(--malam-ink-3); }
+
+/* ---------- Pita Booting Komoditas 30 Detik ---------- */
+.boot-pita {
+  padding: 10px var(--pad-konten);
+  background: var(--biru-50);
+  border-bottom: 1px solid var(--biru-200);
+  display: grid;
+  gap: 8px;
+}
+.boot-pita-atas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.boot-pita-judul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--biru-700);
+}
+.boot-pita-judul strong {
+  display: block;
+  font: 700 var(--fs-sm)/1.25 var(--font-judul);
+  color: var(--ink);
+}
+.boot-pita-judul span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.boot-pita-aksi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.boot-pita-hitung {
+  padding: 3px 9px;
+  border-radius: var(--r-pil);
+  background: var(--biru);
+  color: var(--ink-terbalik);
+  font: 700 var(--fs-xs)/1.2 var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.boot-pita-bar {
+  height: 5px;
+  border-radius: var(--r-pil);
+  background: var(--biru-100);
+  overflow: hidden;
+}
+.boot-pita-bar > div {
+  height: 100%;
+  background: var(--grad-merek-terang);
+  transition: width 100ms linear;
+}

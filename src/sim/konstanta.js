@@ -187,6 +187,7 @@ export const KOMODITAS = {
 };
 export const DAFTAR_KOMODITAS = Object.values(KOMODITAS);
 export const KOMODITAS_DEFAULT = 'vaname';
+export const DURASI_BOOTING_DTK = 30; // jeda booting patokan saat ganti komoditas (keputusan integrasi)
 // Penugasan awal komoditas per kolam (klaster terintegrasi udang & ikan)
 export const KOMODITAS_PER_KOLAM = {
   klaster: ['vaname', 'vaname', 'vaname', 'nila_salin'],

@@ -142,6 +142,11 @@ export function statusNavigasi(sim) {
   if (gw?.mpu?.status === 'HANG') hasil.gateway = { nada: 'cleaning', label: 'MPU hang — STM32 memegang kunci' };
   else if (gw?.internet && gw.internet.online === false) hasil.gateway = { nada: 'aerasi', label: 'Mode offline (data mengantre)' };
 
+  if (sim.booting) hasil.perangkat = { nada: 'limbah', label: `Booting ${sim.booting.targetNama} (${Math.ceil(sim.booting.sisaDtk)} dtk)` };
+  else if (gw?.mpu?.status === 'HANG') hasil.perangkat = { nada: 'cleaning', label: 'MPU hang — failsafe STM32 aktif' };
+  else if (rk?.terisolasi > 0) hasil.perangkat = { nada: 'keamanan', label: `${rk.terisolasi} node ESP32 terisolasi` };
+  else if (rk?.faultAktif > 0) hasil.perangkat = { nada: 'aerasi', label: `${rk.faultAktif} sensor bermasalah` };
+
   const pr = sim.cuaca?.peringatan;
   if (pr) hasil.ai = { nada: 'aerasi', label: `Peringatan: ${teksPeringatan(pr)}` };
 

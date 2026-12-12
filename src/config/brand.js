@@ -6,8 +6,8 @@
 // =============================================================
 
 export const BRAND = {
-  nama: 'AquaSentra',
-  namaStatus: 'Nama kerja (TBD) — pengganti nama lama "NusaPond"',
+  nama: 'NusaPond',
+  namaStatus: 'Identitas resmi NusaPond — ekosistem akuakultur cerdas KLIKSTART 4.0',
   tagline: 'Akuakultur Cerdas · Edge AIoT',
   deskripsi:
     'Sistem Akuakultur Cerdas Terintegrasi Keamanan Siber, Safety Interlock Pakan Prediktif & Pengolahan Limbah Otomatis Berbasis Distributed Edge AIoT',

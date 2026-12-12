@@ -110,7 +110,7 @@ function MenuLain({ tutup, aksi, opsiSim, autoLambat, onAturAutoLambat, timelaps
           <kbd>Spasi</kbd> jeda/lanjut · seed {angka(opsiSim?.seed, 0)}
         </span>
         <span>
-          {BRAND.nama} = nama kerja (TBD) · {BRAND.program}
+          {BRAND.nama} · {BRAND.program}
         </span>
       </div>
     </>
@@ -229,9 +229,9 @@ export default function Header({ tampilan, info, kecepatan, jalan, timelapse, de
           ikon={demo ? 'pause' : 'play'}
           className="tombol-demo"
           onClick={demo ? aksi.hentikanDemo : aksi.jalankanDemo}
-          title={demo ? 'Hentikan Demo Juri' : 'Jalankan Demo Juri ±3 menit melewati 5 pilar'}
+          title={demo ? 'Hentikan Tur Animasi 4 Kolam' : 'Jalankan Tur Animasi Simulasi Klaster 4 Kolam di Digital Twin 3D'}
         >
-          <span className="tombol-demo-teks">{demo ? 'Hentikan demo' : 'Demo Juri'}</span>
+          <span className="tombol-demo-teks">{demo ? 'Hentikan tur' : 'Tur 4 Kolam'}</span>
         </Tombol>
         <Popover tombol={{ ikon: 'lainnya', ikonSaja: true, title: 'Menu lainnya', varian: 'hantu' }} rata="kanan" lebar={312} label="Menu lainnya">
           {(tutup) => (

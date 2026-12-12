@@ -7,13 +7,14 @@ import Tombol from '../ui/Tombol.jsx';
 import BatasGalat from '../ui/BatasGalat.jsx';
 import { jawab, SARAN_AWAL } from './otak.js';
 import { DURASI_DEMO_DTK } from './demo.js';
+import { BRAND } from '../config/brand.js';
 import './chat.css';
 
 let nomor = 0;
 const pesan = (dari, teks, saran) => ({ id: ++nomor, dari, teks, saran });
 
 export default function Chatbot({ sim, aksi, buka, teksAwal, nAwal, narasi, demo, onBuka, onTutup, idKolam }) {
-  const [daftar, setDaftar] = useState(() => [pesan('bot', 'Halo! Saya asisten lokal AquaSentra — berjalan di perangkat tanpa API berbayar. Tanya status kolam, cuaca, atau minta saya menjalankan skenario.', SARAN_AWAL)]);
+  const [daftar, setDaftar] = useState(() => [pesan('bot', `Halo! Saya asisten lokal ${BRAND.nama} — berjalan di perangkat tanpa API berbayar. Tanya status kolam, cuaca, atau minta saya menjalankan skenario.`, SARAN_AWAL)]);
   const [isi, setIsi] = useState('');
   const bawah = useRef(null);
   const input = useRef(null);
@@ -35,7 +36,7 @@ export default function Chatbot({ sim, aksi, buka, teksAwal, nAwal, narasi, demo
     return (
       <div className="chat-fab">
         <Tombol varian="utama" ikon="chat" onClick={onBuka} title="Buka asisten lokal" className="v-chat-fab">
-          {demo ? `Demo ${demo.i + 1}/${demo.total}` : 'Asisten'}
+          {demo ? `Tur ${demo.i + 1}/${demo.total}` : 'Asisten'}
         </Tombol>
       </div>
     );
@@ -50,7 +51,7 @@ export default function Chatbot({ sim, aksi, buka, teksAwal, nAwal, narasi, demo
       {demo && (
         <div className="v-chat-demo">
           <div className="v-chat-demo-kepala">
-            <strong>Demo Juri · langkah {Math.min(demo.i + 1, demo.total)}/{demo.total}</strong>
+            <strong>Tur 4 Kolam · langkah {Math.min(demo.i + 1, demo.total)}/{demo.total}</strong>
             <button type="button" className="tombol kecil bahaya-garis" onClick={aksi.hentikanDemo}>Hentikan</button>
           </div>
           <div className="v-chat-demo-progres"><span style={{ width: `${(100 * demo.i) / demo.total}%` }} /></div>

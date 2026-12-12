@@ -184,9 +184,14 @@
   --offset-bawah: 0px;
 }
 
+@media (max-width: 1319.98px) {
+  :root {
+    --tinggi-header: 108px;
+  }
+}
 @media (max-width: 899.98px) {
   :root {
-    --tinggi-header: 104px;
+    --tinggi-header: 108px;
     --pad-konten: 14px;
     --offset-bawah: calc(var(--tinggi-navbawah) + env(safe-area-inset-bottom, 0px));
   }

@@ -8,7 +8,7 @@
 // Deterministik per seed (buatRng) — tanpa Math.random.
 // =============================================================
 import {
-  SKALA, SKALA_DEFAULT, KONFIGURASI, KONFIGURASI_DEFAULT, KOMODITAS_PER_KOLAM, ambilKomoditas,
+  SKALA, SKALA_DEFAULT, KONFIGURASI, KONFIGURASI_DEFAULT, KOMODITAS_PER_KOLAM, DURASI_BOOTING_DTK, ambilKomoditas,
   bobotMenurutDoc, rasioPakanMenurutBobot, STATE, INFO_STATE, PORSI, INTERVAL, T_MULAI, GATEWAY, LIMBAH,
   AKTUATOR, DAFTAR_SKENARIO, PEMBANDING, FISIKA, JARINGAN,
 } from './konstanta.js';
@@ -134,6 +134,7 @@ export class Simulator {
     this.t = T_MULAI;
     this.versi = 0;
     this.opsiSistem = { sequentialReading: true, autoLambat: true };
+    this.booting = null; // null | { kolamId, kolamNama, targetId, targetNama, dariId, totalDtk, sisaDtk }
     this.saranKecepatan = null;
     this.mqtt = [];
     this.log = [];
@@ -607,6 +608,10 @@ export class Simulator {
 
   _evaluasiFsm(k, paksa = false) {
     if (!this.mpuOk) return;
+    if (this.booting && this.booting.kolamId === k.id) {
+      this._aturKunci(k, true, `Booting patokan ${this.booting.targetNama}`);
+      return;
+    }
     const f = k.fsm;
     const S = f.state;
     const w = this._kondisi(k);
@@ -791,13 +796,17 @@ export class Simulator {
   terkunci(k) {
     if (!k) return true;
     const S = k.fsm.state;
-    return k.kunci.mpu || k.kunci.stm32 || k.kunci.node || !k.online || !this.mpuOk || k.terisolasi
+    return (this.booting && this.booting.kolamId === k.id)
+      || k.kunci.mpu || k.kunci.stm32 || k.kunci.node || !k.online || !this.mpuOk || k.terisolasi
       || S === STATE.CLEANING || S === STATE.PH_RECOVERY || S === STATE.SECURITY_ISOLATION
       || (S === STATE.AERATION_ALERT && k.fsm.doKritis) || k.ai.porsi.faktor === 0;
   }
 
   alasanKunci(k) {
     if (!k) return 'Kolam tidak ditemukan';
+    if (this.booting && this.booting.kolamId === k.id) {
+      return `Booting patokan ${this.booting.targetNama} (${Math.ceil(this.booting.sisaDtk)} dtk) — pakan & aktuator ditahan`;
+    }
     const S = k.fsm.state;
     if (!this.mpuOk) return 'MPU Linux reboot — STM32 memegang kunci fisik';
     if (!k.online) return 'Node ESP32 offline (LWT) — failsafe lokal mengunci pakan';
@@ -905,6 +914,49 @@ export class Simulator {
     }
     this.catat('info', `${k.nama}: komoditas diganti ke ${profil.nama} (tebar ulang, ambang & jadwal pakan mengikuti profil).`, 'dashboard');
     this.versi++;
+  }
+
+  mulaiBootingKomoditas(idKolam, komoditasId, totalDtk = DURASI_BOOTING_DTK) {
+    const k = this.cariKolam(idKolam);
+    if (!k) return null;
+    const target = ambilKomoditas(komoditasId);
+    this.booting = {
+      kolamId: k.id,
+      kolamNama: k.nama,
+      targetId: target.id,
+      targetNama: target.nama,
+      dariId: k.komoditasId,
+      totalDtk,
+      sisaDtk: totalDtk,
+    };
+    this._aturKunci(k, true, `Booting patokan ${target.nama} (${totalDtk} dtk)`);
+    this.kirimMqtt('tambak/sistem/profile', 'master→node', { kolam: k.id, status: 'BOOTING', target: target.id, durasi_dtk: totalDtk }, true);
+    this.kirimRpc('MPU→STM32', 'booting_profil', { kolam: k.id, target: target.id, durasi_dtk: totalDtk });
+    this.catat('info', `${k.nama}: memulai booting patokan ${target.nama} (${totalDtk} dtk) — pakan & aktuator ditahan sementara.`, 'gateway');
+    this.versi++;
+    return this.booting;
+  }
+
+  perbaruiBootingKomoditas(sisaDtk) {
+    if (!this.booting) return;
+    this.booting = { ...this.booting, sisaDtk: Math.max(0, sisaDtk) };
+  }
+
+  selesaikanBootingKomoditas(dilewati = false) {
+    const b = this.booting;
+    if (!b) return null;
+    this.booting = null;
+    this.aturKomoditas(b.kolamId, b.targetId);
+    const k = this.cariKolam(b.kolamId);
+    if (k) {
+      this._aturKunci(k, false, `Booting ${b.targetNama} selesai`);
+      this._evaluasiFsm(k, true);
+    }
+    this.kirimMqtt('tambak/sistem/profile', 'master→node', { kolam: b.kolamId, status: 'AKTIF', target: b.targetId, dilewati }, true);
+    this.kirimRpc('MPU→STM32', 'profil_aktif', { kolam: b.kolamId, target: b.targetId, dilewati });
+    this.catat('aman', `${b.kolamNama}: patokan ${b.targetNama} aktif${dilewati ? ' (Skip Booting)' : ''}.`, 'gateway');
+    this.versi++;
+    return b;
   }
 
   aturInternet(online) {

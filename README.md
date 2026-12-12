@@ -25,8 +25,10 @@ npm run latih:cuaca         # regresi logistik → src/ai/model/cuaca.js
 ## Struktur
 - `src/sim/` — mesin simulasi (fisika air, FSM PRD §7, limbah, keamanan, cuaca, notifikasi)
 - `src/ai/` — inferensi lokal + model terlatih (`model/*.js`, hasil generate)
-- `src/views/<id>/` — 9 tampilan (twin, budidaya, ai, keamanan, limbah, gateway, kalibrasi, notifikasi, bisnis)
-- `src/chat/` — asisten lokal berbasis aturan + Demo Juri (±3 menit, 5 pilar)
+- `src/views/<id>/` — 10 tampilan (`twin`, `budidaya`, `ai`, `keamanan`, `limbah`, `gateway`, `perangkat`, `kalibrasi`, `notifikasi`, `bisnis`)
+- `src/perangkat/` — emulator firmware ESP32 (Live Sinkron Simulator + Bench/HIL), metadata 27 komponen BOM 8.2, spek Master Gateway UNO Q 4GB, dan tekstur kanvas Layar TFT 3,5–5"
+- `firmware/` — kode sumber perangkat keras PRD (`node-esp32/sketch.ino`, `diagram.json`, `libraries.txt`, `gateway-unoq/gateway_mpu.py`, `gateway_stm32.ino`)
+- `src/chat/` — asisten lokal berbasis aturan + Demo Juri (±3 menit, 5 pilar + skematik perangkat keras)
 - `src/ui/` — komponen bersama & shell; `src/styles/` — token & gaya global
 - `ml/` — skrip dataset, pelatihan, dan uji skenario
 

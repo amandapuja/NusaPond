@@ -299,7 +299,13 @@ export default function BudidayaView({ sim, aksi, idKolam }) {
           <PemilihKolam sim={sim} idKolam={k.id} onPilih={aksi.pilihKolam} ukuran="kecil" />
           <label className="v-budidaya-komoditas">
             <span className="sr-only">Komoditas</span>
-            <select className="pilih" value={k.komoditasId} onChange={(e) => { sim.aturKomoditas(k.id, e.target.value); aksi.segarkan(); }}>
+            <select
+              className="pilih"
+              value={aksi.booting?.kolamId === k.id ? aksi.booting.targetId : k.komoditasId}
+              disabled={Boolean(aksi.booting)}
+              title={aksi.booting ? 'Sedang booting patokan baru — klik Skip Booting untuk langsung aktif' : 'Ganti komoditas kolam (memicu jeda booting 30 dtk)'}
+              onChange={(e) => aksi.gantiKomoditas(k.id, e.target.value)}
+            >
               {Object.values(KOMODITAS).map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
             </select>
           </label>

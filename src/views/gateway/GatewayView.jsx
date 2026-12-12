@@ -12,6 +12,7 @@ import Saklar from '../../ui/Saklar.jsx';
 import Segmen from '../../ui/Segmen.jsx';
 import StatTile from '../../ui/StatTile.jsx';
 import Tabel from '../../ui/Tabel.jsx';
+import Tombol from '../../ui/Tombol.jsx';
 import PanelSkenario from '../../ui/PanelSkenario.jsx';
 import { angka, jamMenit, jamMenitDetik, hariJam, ms, durasi } from '../../ui/format.js';
 import { GATEWAY, INFO_STATE } from '../../sim/konstanta.js';
@@ -126,7 +127,8 @@ export default function GatewayView({ sim, aksi, idKolam }) {
           aksi={<Segmen ukuran="kecil" nilai={gw.layarId} onUbah={(id) => { sim.aturLayar(id); aksi.segarkan(); }} ariaLabel="Ukuran layar" opsi={GATEWAY.LAYAR.map((l) => ({ nilai: l.id, label: `${l.id.replace('.', ',')}"` }))} />}>
           <LayarTft sim={sim} />
         </Kartu>
-        <Kartu judul="Panel fisik gateway" sub="LED indikator, tombol Manual Feed per kolam, buzzer" ikon="gateway">
+        <Kartu judul="Panel fisik gateway" sub="LED indikator, tombol Manual Feed per kolam, buzzer" ikon="gateway"
+          aksi={<Tombol ukuran="kecil" varian="garis" ikon="chip" onClick={() => aksi.bukaPerangkat({ ruang: 'gateway' })}>Lihat UNO Q 3D</Tombol>}>
           <PanelFisik sim={sim} aksi={aksi} />
         </Kartu>
       </div>

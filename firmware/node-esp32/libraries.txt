@@ -1,0 +1,9 @@
+# Library ESP32 Sensor & Actuator Node (PRD BOM Tabel 8.2)
+Adafruit ADS1X15
+OneWire
+DallasTemperature
+ESP32Servo
+PubSubClient
+ArduinoJson
+# Pengganti simulasi Wokwi bila DS18B20 disimulasikan DHT22:
+DHT sensor library

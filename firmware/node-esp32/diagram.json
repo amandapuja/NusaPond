@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "author": "Tim IzinMendahului — KLIKSTART 4.0 (PRD BOM Tabel 8.2)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp32_node", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-ads1115", "id": "adc_ads1115", "top": -155, "left": -15, "attrs": { "i2cAddress": "0x48", "label": "ADS1115 16-bit" } },
+
+    { "type": "wokwi-potentiometer", "id": "sensor_ph", "top": -150, "left": -245, "attrs": { "label": "pH-4502C (A0)" } },
+    { "type": "wokwi-potentiometer", "id": "sensor_tds", "top": -35, "left": -245, "attrs": { "label": "TDS Probe (A1)" } },
+    { "type": "wokwi-led", "id": "led_mosfet_tds", "top": -15, "left": -145, "attrs": { "color": "cyan", "label": "MOSFET TDS" } },
+    { "type": "wokwi-resistor", "id": "r_mosfet_tds", "top": 40, "left": -160, "attrs": { "value": "220" } },
+    { "type": "wokwi-potentiometer", "id": "sensor_do", "top": 75, "left": -245, "attrs": { "label": "DO Sensor (A2)" } },
+    { "type": "wokwi-dht22", "id": "sensor_temp_water", "top": 175, "left": -240, "attrs": { "label": "DS18B20 (Wokwi: DHT22)" } },
+    { "type": "wokwi-hc-sr04", "id": "sensor_ultrasonic_level", "top": 275, "left": -260, "attrs": { "distance": "30", "label": "JSN-SR04T" } },
+
+    { "type": "wokwi-led", "id": "led_failsafe_lock", "top": 235, "left": -95, "attrs": { "color": "red", "label": "FAILSAFE LOCK" } },
+    { "type": "wokwi-resistor", "id": "r_failsafe", "top": 290, "left": -110, "attrs": { "value": "220" } },
+    { "type": "wokwi-relay-module", "id": "relay_aerator", "top": 240, "left": 5, "attrs": { "label": "AERATOR" } },
+    { "type": "wokwi-resistor", "id": "r_aerator", "top": 295, "left": 120, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_aerator", "top": 235, "left": 145, "attrs": { "color": "cyan", "label": "AERATOR" } },
+
+    { "type": "wokwi-servo", "id": "servo_autofeeder", "top": -165, "left": 215, "attrs": { "label": "MG996R Feeder" } },
+
+    { "type": "wokwi-relay-module", "id": "relay_drain_valve", "top": -35, "left": 225, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_drain", "top": -20, "left": 360, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_drain_valve", "top": -40, "left": 435, "attrs": { "color": "yellow", "label": "DRAIN -> CORONG" } },
+
+    { "type": "wokwi-relay-module", "id": "relay_inlet_clean", "top": 55, "left": 225, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_inlet", "top": 70, "left": 360, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_inlet_clean", "top": 50, "left": 435, "attrs": { "color": "blue", "label": "INLET BERSIH" } },
+
+    { "type": "wokwi-relay-module", "id": "relay_dosing_ph_up", "top": 145, "left": 225, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_ph_up", "top": 160, "left": 360, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_ph_up", "top": 140, "left": 435, "attrs": { "color": "green", "label": "pH-UP" } },
+
+    { "type": "wokwi-relay-module", "id": "relay_dosing_ph_down", "top": 235, "left": 225, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r_ph_down", "top": 250, "left": 360, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led_ph_down", "top": 230, "left": 435, "attrs": { "color": "purple", "label": "pH-DOWN" } }
+  ],
+  "connections": [
+    [ "adc_ads1115:VCC", "esp32_node:3V3", "red", [ "v-10", "h-40" ] ],
+    [ "adc_ads1115:GND", "esp32_node:GND.2", "black", [ "v-15", "h40" ] ],
+    [ "adc_ads1115:SDA", "esp32_node:21", "cyan", [ "v15", "h80" ] ],
+    [ "adc_ads1115:SCL", "esp32_node:22", "blue", [ "v10", "h85" ] ],
+
+    [ "sensor_ph:VCC", "esp32_node:3V3", "red", [ "v0" ] ],
+    [ "sensor_ph:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "sensor_ph:SIG", "adc_ads1115:A0", "green", [ "v0" ] ],
+
+    [ "sensor_tds:VCC", "esp32_node:3V3", "red", [ "v0" ] ],
+    [ "sensor_tds:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "sensor_tds:SIG", "adc_ads1115:A1", "orange", [ "v0" ] ],
+
+    [ "esp32_node:25", "r_mosfet_tds:2", "cyan", [ "h0" ] ],
+    [ "r_mosfet_tds:1", "led_mosfet_tds:A", "cyan", [ "v0" ] ],
+    [ "led_mosfet_tds:C", "esp32_node:GND.1", "black", [ "v0" ] ],
+
+    [ "sensor_do:VCC", "esp32_node:3V3", "red", [ "v0" ] ],
+    [ "sensor_do:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "sensor_do:SIG", "adc_ads1115:A2", "cyan", [ "v0" ] ],
+
+    [ "sensor_temp_water:VCC", "esp32_node:3V3", "red", [ "v0" ] ],
+    [ "sensor_temp_water:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "sensor_temp_water:SDA", "esp32_node:4", "gold", [ "v0" ] ],
+
+    [ "sensor_ultrasonic_level:VCC", "esp32_node:5V", "red", [ "v0" ] ],
+    [ "sensor_ultrasonic_level:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "sensor_ultrasonic_level:TRIG", "esp32_node:5", "violet", [ "v0" ] ],
+    [ "sensor_ultrasonic_level:ECHO", "esp32_node:18", "magenta", [ "v0" ] ],
+
+    [ "esp32_node:23", "r_failsafe:2", "red", [ "h0" ] ],
+    [ "r_failsafe:1", "led_failsafe_lock:A", "red", [ "v0" ] ],
+    [ "led_failsafe_lock:C", "esp32_node:GND.1", "black", [ "v0" ] ],
+
+    [ "relay_aerator:VCC", "esp32_node:5V", "red", [ "v0" ] ],
+    [ "relay_aerator:GND", "esp32_node:GND.1", "black", [ "v0" ] ],
+    [ "relay_aerator:IN", "esp32_node:14", "cyan", [ "v0" ] ],
+    [ "relay_aerator:COM", "esp32_node:5V", "red", [ "v0" ] ],
+    [ "relay_aerator:NO", "r_aerator:1", "cyan", [ "v0" ] ],
+    [ "r_aerator:2", "led_aerator:A", "cyan", [ "v0" ] ],
+    [ "led_aerator:C", "esp32_node:GND.2", "black", [ "v0" ] ],
+
+    [ "servo_autofeeder:V+", "esp32_node:5V", "red", [ "h-20" ] ],
+    [ "servo_autofeeder:GND", "esp32_node:GND.2", "black", [ "h-15" ] ],
+    [ "servo_autofeeder:PWM", "esp32_node:13", "orange", [ "h-30" ] ],
+
+    [ "relay_drain_valve:VCC", "esp32_node:5V", "red", [ "h-15" ] ],
+    [ "relay_drain_valve:GND", "esp32_node:GND.2", "black", [ "h-10" ] ],
+    [ "relay_drain_valve:IN", "esp32_node:26", "yellow", [ "h-25" ] ],
+    [ "relay_drain_valve:COM", "esp32_node:5V", "red", [ "h10" ] ],
+    [ "relay_drain_valve:NO", "r_drain:1", "yellow", [ "h0" ] ],
+    [ "r_drain:2", "led_drain_valve:A", "yellow", [ "v0" ] ],
+    [ "led_drain_valve:C", "esp32_node:GND.2", "black", [ "v0" ] ],
+
+    [ "relay_inlet_clean:VCC", "esp32_node:5V", "red", [ "h-15" ] ],
+    [ "relay_inlet_clean:GND", "esp32_node:GND.2", "black", [ "h-10" ] ],
+    [ "relay_inlet_clean:IN", "esp32_node:27", "blue", [ "h-25" ] ],
+    [ "relay_inlet_clean:COM", "esp32_node:5V", "red", [ "h10" ] ],
+    [ "relay_inlet_clean:NO", "r_inlet:1", "blue", [ "h0" ] ],
+    [ "r_inlet:2", "led_inlet_clean:A", "blue", [ "v0" ] ],
+    [ "led_inlet_clean:C", "esp32_node:GND.2", "black", [ "v0" ] ],
+
+    [ "relay_dosing_ph_up:VCC", "esp32_node:5V", "red", [ "h-15" ] ],
+    [ "relay_dosing_ph_up:GND", "esp32_node:GND.2", "black", [ "h-10" ] ],
+    [ "relay_dosing_ph_up:IN", "esp32_node:32", "green", [ "h-25" ] ],
+    [ "relay_dosing_ph_up:COM", "esp32_node:5V", "red", [ "h10" ] ],
+    [ "relay_dosing_ph_up:NO", "r_ph_up:1", "green", [ "h0" ] ],
+    [ "r_ph_up:2", "led_ph_up:A", "green", [ "v0" ] ],
+    [ "led_ph_up:C", "esp32_node:GND.2", "black", [ "v0" ] ],
+
+    [ "relay_dosing_ph_down:VCC", "esp32_node:5V", "red", [ "h-15" ] ],
+    [ "relay_dosing_ph_down:GND", "esp32_node:GND.2", "black", [ "h-10" ] ],
+    [ "relay_dosing_ph_down:IN", "esp32_node:33", "purple", [ "h-25" ] ],
+    [ "relay_dosing_ph_down:COM", "esp32_node:5V", "red", [ "h10" ] ],
+    [ "relay_dosing_ph_down:NO", "r_ph_down:1", "purple", [ "h0" ] ],
+    [ "r_ph_down:2", "led_ph_down:A", "purple", [ "v0" ] ],
+    [ "led_ph_down:C", "esp32_node:GND.2", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

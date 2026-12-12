@@ -8,6 +8,7 @@ import AiView from './ai/AiView.jsx';
 import KeamananView from './keamanan/KeamananView.jsx';
 import LimbahView from './limbah/LimbahView.jsx';
 import GatewayView from './gateway/GatewayView.jsx';
+import PerangkatView from './perangkat/PerangkatView.jsx';
 import KalibrasiView from './kalibrasi/KalibrasiView.jsx';
 import NotifikasiView from './notifikasi/NotifikasiView.jsx';
 import BisnisView from './bisnis/BisnisView.jsx';
@@ -19,6 +20,7 @@ export const TAMPILAN = [
   { id: 'keamanan', label: 'Keamanan Siber', ikon: 'keamanan', grup: 'Sistem', deskripsi: 'Smart Security Gateway: Device DNA, anomali, isolasi', Komponen: KeamananView },
   { id: 'limbah', label: 'Unit Limbah', ikon: 'limbah', grup: 'Sistem', deskripsi: 'Pemisah corong closed-loop anti-mampet', Komponen: LimbahView },
   { id: 'gateway', label: 'Gateway Lokal', ikon: 'gateway', grup: 'Sistem', deskripsi: 'Master Gateway Arduino Uno Q — layar, LED, buzzer, Dual Online/Offline', Komponen: GatewayView },
+  { id: 'perangkat', label: 'Perangkat & Skematik', ikon: 'chip', grup: 'Sistem', deskripsi: 'Twin 3D Node ESP32 (BOM 8.2), Skematik 27 Part & Master Gateway UNO Q 4GB', Komponen: PerangkatView },
   { id: 'kalibrasi', label: 'Kalibrasi', ikon: 'kalibrasi', grup: 'Sistem', deskripsi: 'Guided Calibration pH, TDS, DO, waterflow', Komponen: KalibrasiView },
   { id: 'notifikasi', label: 'Notifikasi', ikon: 'notifikasi', grup: 'Info', deskripsi: 'Pusat notifikasi terpadu (FR-18)', Komponen: NotifikasiView },
   { id: 'bisnis', label: 'Bisnis & Arsitektur', ikon: 'bisnis', grup: 'Info', deskripsi: 'KPI langsung, arsitektur, BOM & kelayakan', Komponen: BisnisView },

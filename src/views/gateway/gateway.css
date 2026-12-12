@@ -1,0 +1,56 @@
+.v-gateway-stat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); }
+.v-gateway-dua { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.v-gateway-catatan { margin: var(--sp-3) 0 0; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+
+.v-gateway-bingkai { padding: 14px; border-radius: 18px; background: linear-gradient(160deg, #1b2a2e, #0b1517); box-shadow: inset 0 0 0 2px #2c3d41, var(--bayang-2); margin: 0 auto; }
+.v-gateway-bingkai[data-ukuran='3.5'] { max-width: 520px; }
+.v-gateway-bingkai[data-ukuran='5'] { max-width: 820px; }
+.v-gateway-label { margin-top: 8px; text-align: center; font: var(--fs-2xs) var(--font-data); color: #8fa9ad; }
+.v-gateway-layar { width: 100%; border-radius: 6px; background: #04171a; color: #d7f2ef; font-family: var(--font-data); display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
+.v-gateway-bar { display: flex; justify-content: space-between; gap: 6px; padding: 1.4cqw 2cqw; background: #0b2c31; font-size: max(9px, 2.2cqw); }
+.v-gateway-bar span[data-on='true'] { color: #a8d468; }
+.v-gateway-bar span[data-on='false'] { color: #ffc65a; }
+.v-gateway-kolam { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2cqw; padding: 1.2cqw; }
+.v-gateway-kolam[data-n='1'] { grid-template-columns: 1fr; }
+.v-gateway-sel { border-radius: 1cqw; padding: 1.2cqw 1.6cqw; background: #0c2a25; border-left: 1cqw solid #87A646; display: grid; align-content: start; gap: 0.6cqw; min-width: 0; }
+.v-gateway-sel[data-nada='aerasi'] { background: #2d2508; border-color: #E9A10C; }
+.v-gateway-sel[data-nada='cleaning'] { background: #2f0f0f; border-color: #D93D3D; }
+.v-gateway-sel[data-nada='ph'] { background: #2f1a08; border-color: #EB7A24; }
+.v-gateway-sel[data-nada='keamanan'] { background: #300a14; border-color: #E0234E; animation: v-gateway-kedip 1s steps(2, start) infinite; }
+@keyframes v-gateway-kedip { 50% { border-color: transparent; } }
+.v-gateway-sel-kepala { display: flex; justify-content: space-between; gap: 4px; font-size: max(9px, 2.4cqw); }
+.v-gateway-sel-kepala span { font-weight: 700; }
+.v-gateway-sel p { margin: 0; font-size: max(8px, 1.9cqw); color: #b9d6d2; line-height: 1.3; }
+.v-gateway-sel-angka { display: flex; flex-wrap: wrap; gap: 0.4cqw 1.6cqw; font-size: max(8px, 1.9cqw); color: #7fd0d6; }
+.v-gateway-bawah { display: grid; gap: 0.4cqw; padding: 1cqw 2cqw 1.4cqw; font-size: max(8px, 1.8cqw); background: #071f22; }
+.v-gateway-bawah span[data-nada='keamanan'] { color: #ff8fa8; }
+.v-gateway-bawah span[data-nada='panen'] { color: #c3b2ff; }
+.v-gateway-hang { flex: 1; display: grid; place-content: center; justify-items: center; gap: 1cqw; color: #ffc65a; text-align: center; font-size: max(10px, 2.4cqw); }
+.v-gateway-hang svg { animation: v-gateway-putar 1.4s linear infinite; }
+@keyframes v-gateway-putar { to { transform: rotate(360deg); } }
+
+.v-gateway-panel { display: grid; gap: var(--sp-4); }
+.v-gateway-led { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; border-radius: var(--r-md); background: var(--malam-800); color: var(--malam-ink); }
+.v-gateway-tombol { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
+.v-gateway-tombol-fisik { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: var(--r-md); border: 1px solid var(--garis); background: var(--latar-2); font: 600 var(--fs-xs) var(--font-data); color: var(--ink-2); cursor: pointer; }
+.v-gateway-tombol-fisik span { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6fd4d9, var(--toska)); box-shadow: 0 3px 0 #006a6e, 0 4px 8px rgba(0, 0, 0, 0.2); transition: transform 80ms; }
+.v-gateway-tombol-fisik:active span { transform: translateY(2px); box-shadow: 0 1px 0 #006a6e; }
+.v-gateway-tombol-fisik[data-kunci='true'] span { background: radial-gradient(circle at 35% 30%, #ff9c9c, var(--st-cleaning)); box-shadow: 0 3px 0 #8f1f1f, 0 4px 8px rgba(0, 0, 0, 0.2); }
+.v-gateway-buzzer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--r-md); background: var(--latar-2); }
+.v-gateway-buzzer[data-aktif='true'] { background: var(--st-cleaning-bg); color: var(--st-cleaning-ink); }
+.v-gateway-buzzer[data-aktif='true'] > svg { animation: v-gateway-goyang 0.3s ease-in-out infinite alternate; }
+@keyframes v-gateway-goyang { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.v-gateway-buzzer strong { display: block; font-size: var(--fs-sm); }
+.v-gateway-buzzer small { font-size: var(--fs-xs); color: var(--ink-3); }
+
+.v-gateway-alur { display: grid; grid-template-columns: auto 1fr auto 1fr auto; gap: 8px; align-items: center; font-size: var(--fs-xs); }
+.v-gateway-alur span { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: var(--r-pil); background: var(--teal-50); color: var(--teal-800); white-space: nowrap; }
+.v-gateway-alur i { height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--teal) 0 8px, transparent 8px 14px); background-size: 28px 3px; animation: v-gateway-paket 0.8s linear infinite; }
+.v-gateway-alur i[data-putus='true'] { background: repeating-linear-gradient(90deg, var(--st-aerasi) 0 4px, transparent 4px 12px); animation: none; opacity: 0.6; }
+@keyframes v-gateway-paket { to { background-position: 28px 0; } }
+.v-gateway-json { font-size: var(--fs-2xs); color: var(--ink-2); white-space: nowrap; display: block; max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { .v-gateway-alur i, .v-gateway-hang svg, .v-gateway-buzzer[data-aktif='true'] > svg, .v-gateway-sel[data-nada='keamanan'] { animation: none; } }
+@media (max-width: 1279.98px) { .v-gateway-stat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1099.98px) { .v-gateway-dua { grid-template-columns: minmax(0, 1fr); } .v-gateway-alur { grid-template-columns: 1fr; } .v-gateway-alur i { display: none; } }
+@media (max-width: 719.98px) { .v-gateway-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,193 @@
+/* =============================================================
+   tokens.css — Token desain AquaSentra (SPEC §6.1)
+   Identitas: "ekosistem tambak modern + keamanan siber".
+   Sidebar gelap ber-nuansa air dalam, aksen hijau daun, kanvas terang
+   kehijauan, kartu putih. Palet merek WAJIB: hijau, biru, teal, toska.
+   Ramp tint/shade dihitung di ruang OKLCH (hue dipertahankan) supaya
+   harmonis; nilai yang sama dicerminkan di src/ui/warna.js (untuk SVG,
+   recharts, dan three.js yang tidak bisa membaca variabel CSS).
+   ============================================================= */
+:root {
+  color-scheme: light;
+
+  /* ---------- Palet merek (WAJIB) ---------- */
+  --hijau: #87A646;   /* kesehatan · normal · ekonomi sirkular */
+  --biru: #0E75BB;    /* merek · air · teknologi */
+  --teal: #21979F;    /* aksen · data */
+  --toska: #00969B;   /* aksen · gradien */
+
+  /* ---------- Ramp hijau daun ---------- */
+  --hijau-50: #F3FAE9;
+  --hijau-100: #E8F4D6;
+  --hijau-200: #D3E7B4;
+  --hijau-300: #B8D388;
+  --hijau-500: var(--hijau);
+  --hijau-600: #718F2D;  /* ikon/teks besar di atas putih (3,7:1) */
+  --hijau-700: #5D771D;  /* teks di atas putih (5,1:1) */
+  --hijau-800: #495F12;
+  --hijau-900: #374711;
+
+  /* ---------- Ramp biru ---------- */
+  --biru-50: #F0F8FF;
+  --biru-100: #E2F1FF;
+  --biru-200: #C4E2FE;
+  --biru-300: #97CDFF;
+  --biru-500: var(--biru);
+  --biru-600: #0B5F99;
+  --biru-700: #004A7A;
+  --biru-800: #013458;
+  --biru-900: #012038;
+
+  /* ---------- Ramp teal ---------- */
+  --teal-50: #EAFBFC;
+  --teal-100: #D7F5F7;
+  --teal-200: #B5E9ED;
+  --teal-300: #87D7DD;
+  --teal-500: var(--teal);
+  --teal-600: #137F86;
+  --teal-700: #0A676D;
+  --teal-800: #064F53;
+  --teal-900: #01383B;
+
+  /* ---------- Ramp toska ---------- */
+  --toska-50: #E9FBFB;
+  --toska-100: #D6F6F7;
+  --toska-200: #B2EAEC;
+  --toska-300: #83D8DC;
+  --toska-500: var(--toska);
+  --toska-600: #0B7D81;
+  --toska-700: #026569;
+  --toska-800: #014D50;
+  --toska-900: #023638;
+
+  /* ---------- Netral (abu kehijauan) ---------- */
+  --latar: #F3F7F2;        /* kanvas halaman — kehijauan sangat muda */
+  --latar-2: #E9F0E8;      /* sisipan / trek segmen */
+  --kartu: #FFFFFF;
+  --kartu-2: #F8FBF7;      /* baris zebra, kepala tabel */
+  --kartu-3: #F0F5EF;      /* hover */
+  --garis-lembut: #E6EDE5;
+  --garis: #DCE6DB;
+  --garis-kuat: #C5D3C4;
+  --ink: #132A22;          /* teks utama (15:1) */
+  --ink-2: #3F544B;        /* teks sekunder (8:1) */
+  --ink-3: #5F7268;        /* teks tersier/label (≥ 4,7:1 di latar) */
+  --ink-pudar: #8A9A92;    /* hanya dekorasi / teks nonaktif */
+  --ink-terbalik: #FFFFFF;
+
+  /* ---------- "Malam" — sidebar & permukaan gelap (air dalam) ---------- */
+  --malam-900: #061B1F;
+  --malam-800: #0A272C;
+  --malam-700: #0F3238;
+  --malam-600: #163F46;
+  --malam-garis: rgb(255 255 255 / 0.08);
+  --malam-ink: #E7F1EE;     /* 13,6:1 di malam-800 */
+  --malam-ink-2: #A9C0B9;   /* 8,2:1 */
+  --malam-ink-3: #7E968F;   /* 5:1 */
+  --malam-aksen: #A8C66A;   /* hijau daun terang di atas gelap */
+
+  /* ---------- Warna status FSM (PRD §7) — hanya untuk lencana/LED/indikator ----------
+     Setiap status: solid (titik/LED/garis), -ink (teks di atas -bg), -bg (latar lembut),
+     -garis (border). Selalu disertai teks/ikon — tidak boleh warna saja. */
+  --st-normal: #87A646;       --st-normal-ink: #4A6114;   --st-normal-bg: #F1F7E6;   --st-normal-garis: #CFE2AE;
+  --st-aerasi: #E9A10C;       --st-aerasi-ink: #7D4F00;   --st-aerasi-bg: #FFF6DE;   --st-aerasi-garis: #F6D58A;
+  --st-cleaning: #D93D3D;     --st-cleaning-ink: #A21F1F; --st-cleaning-bg: #FDEDEC; --st-cleaning-garis: #F5B9B6;
+  --st-ph: #EB7A24;           --st-ph-ink: #9A440A;       --st-ph-bg: #FFF1E4;       --st-ph-garis: #F9C79C;
+  --st-limbah: #0E75BB;       --st-limbah-ink: #0A5C94;   --st-limbah-bg: #EAF4FC;   --st-limbah-garis: #B5D7F1;
+  --st-panen: #7B5BD6;        --st-panen-ink: #5236A6;    --st-panen-bg: #F3EFFD;    --st-panen-garis: #D2C6F5;
+  --st-keamanan: #E0234E;     --st-keamanan-ink: #A50F33; --st-keamanan-bg: #FDE9EE; --st-keamanan-garis: #F6B3C3;
+  --st-netral: #8D9A95;       --st-netral-ink: #4F5D58;   --st-netral-bg: #EFF3F1;   --st-netral-garis: #D3DCD8;
+  --st-teal: #21979F;         --st-teal-ink: #0B666C;     --st-teal-bg: #E8F6F6;     --st-teal-garis: #B2E0E2;
+
+  /* Tombol bahaya: merah yang lolos 4,5:1 dengan teks putih */
+  --bahaya: #C93030;
+  --bahaya-gelap: #A82424;
+
+  /* ---------- Seri grafik kategorikal (urutan TETAP, divalidasi skill dataviz:
+     CVD ΔE terdekat 8,9 · normal 24,5 · semua ≥ 3:1 di putih) ---------- */
+  --seri-1: #0E75BB;  /* biru */
+  --seri-2: #E2692A;  /* oranye */
+  --seri-3: #00969B;  /* toska */
+  --seri-4: #6A4CE2;  /* ungu */
+  --seri-5: #718F2D;  /* hijau-600 */
+  --seri-6: #D2457F;  /* magenta */
+  --grafik-grid: #E6EDE5;
+  --grafik-sumbu: #C5D3C4;
+
+  /* ---------- Gradien merek ---------- */
+  --grad-merek: linear-gradient(135deg, #0E75BB 0%, #0B7D81 100%);            /* biru → toska (teks putih ≥ 4,9:1) */
+  --grad-merek-terang: linear-gradient(135deg, #0E75BB 0%, #00969B 100%);     /* dekoratif */
+  --grad-hijau: linear-gradient(135deg, #87A646 0%, #21979F 100%);            /* hijau → teal (dekoratif) */
+  --grad-daun: linear-gradient(135deg, #5D771D 0%, #0A676D 100%);             /* tombol positif (teks putih ≥ 5:1) */
+  --grad-malam: linear-gradient(180deg, #0B2C33 0%, #0A262B 46%, #0C2622 100%);
+
+  /* ---------- Tipografi ---------- */
+  --font-judul: 'Sora', 'Avenir Next', 'Segoe UI Variable Display', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-isi: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 19px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+
+  /* ---------- Radius (kartu 16 px, SPEC: 14–18 px) ---------- */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pil: 999px;
+
+  /* ---------- Bayangan lembut (bernuansa hijau-tua, bukan hitam) ---------- */
+  --bayang-1: 0 1px 2px rgb(19 42 34 / 0.05), 0 1px 1px rgb(19 42 34 / 0.03);
+  --bayang-2: 0 6px 18px -8px rgb(19 42 34 / 0.16), 0 2px 5px rgb(19 42 34 / 0.05);
+  --bayang-3: 0 22px 54px -16px rgb(6 27 31 / 0.32), 0 6px 16px -6px rgb(6 27 31 / 0.12);
+  --bayang-fokus: 0 0 0 3px rgb(14 117 187 / 0.18);
+
+  /* ---------- Spasi (kelipatan 4) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* ---------- Gerak ---------- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-masuk: cubic-bezier(0.32, 0.72, 0, 1);
+  --durasi-cepat: 140ms;
+  --durasi: 200ms;
+  --durasi-lambat: 320ms;
+
+  /* ---------- Lapisan (z-index) ---------- */
+  --z-header: 30;
+  --z-sidebar: 40;
+  --z-popover: 50;
+  --z-chat: 55;
+  --z-laci: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+
+  /* ---------- Ukuran tata letak (dipakai shell.css & tampilan) ---------- */
+  --lebar-sidebar: 256px;
+  --lebar-sidebar-ciut: 76px;
+  --tinggi-header: 64px;
+  --tinggi-navbawah: 64px;
+  --pad-konten: 24px;
+  /* Ruang yang harus dihindari elemen melayang di bawah (bar navigasi ponsel). */
+  --offset-bawah: 0px;
+}
+
+@media (max-width: 899.98px) {
+  :root {
+    --tinggi-header: 104px;
+    --pad-konten: 14px;
+    --offset-bawah: calc(var(--tinggi-navbawah) + env(safe-area-inset-bottom, 0px));
+  }
+}

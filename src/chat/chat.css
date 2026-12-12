@@ -1,0 +1,23 @@
+.v-chat-kepala { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--garis-lembut); background: var(--grad-merek); color: #fff; }
+.v-chat-kepala strong { display: block; font-size: var(--fs-sm); }
+.v-chat-kepala small { font-size: var(--fs-2xs); opacity: 0.85; }
+.v-chat-kepala .tombol { color: #fff; }
+.v-chat-ikon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); }
+.v-chat-demo { padding: 10px 14px; border-bottom: 1px solid var(--garis-lembut); background: var(--hijau-50); display: grid; gap: 6px; }
+.v-chat-demo-kepala { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--fs-xs); }
+.v-chat-demo-progres { height: 5px; border-radius: 3px; background: var(--hijau-100); overflow: hidden; }
+.v-chat-demo-progres span { display: block; height: 100%; background: var(--grad-daun); transition: width var(--durasi-lambat) var(--ease); }
+.v-chat-demo small { font-size: var(--fs-2xs); color: var(--ink-3); }
+.v-chat-isi { flex: 1; overflow-y: auto; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.v-chat-pesan { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: var(--fs-sm); line-height: 1.45; background: var(--latar-2); justify-self: start; }
+.v-chat-pesan p { margin: 0; white-space: pre-line; }
+.v-chat-pesan[data-dari='saya'] { justify-self: end; background: var(--biru); color: #fff; border-bottom-right-radius: 4px; }
+.v-chat-pesan[data-dari='bot'] { border-bottom-left-radius: 4px; }
+.v-chat-narasi { background: var(--hijau-50); border: 1px solid var(--hijau-200); max-width: 100%; }
+.v-chat-narasi b { display: block; font-size: var(--fs-xs); color: var(--hijau-800); margin-bottom: 2px; }
+.v-chat-saran { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.v-chat-saran button { border: 1px solid var(--teal-200); background: var(--kartu); color: var(--teal-800); border-radius: var(--r-pil); padding: 3px 10px; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.v-chat-saran button:hover { background: var(--teal-50); }
+.v-chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--garis-lembut); }
+.v-chat-form .input { flex: 1; }
+.v-chat-fab { box-shadow: var(--bayang-3); border-radius: var(--r-pil); }

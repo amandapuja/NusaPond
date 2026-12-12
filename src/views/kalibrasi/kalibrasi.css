@@ -1,0 +1,24 @@
+.v-kalibrasi-kepala { display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; align-items: flex-end; }
+.v-kalibrasi-suhu { display: grid; gap: 4px; min-width: 260px; font-size: var(--fs-xs); color: var(--ink-2); }
+.v-kalibrasi-suhu input { accent-color: var(--teal); }
+.v-kalibrasi-stat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+.v-kalibrasi-dua { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.v-kalibrasi-panel { margin-top: var(--sp-4); }
+.v-kalibrasi-catatan { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); }
+.v-kalibrasi-peringatan { margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--st-aerasi-bg); color: var(--st-aerasi-ink); font-size: var(--fs-sm); display: flex; gap: 8px; align-items: center; }
+.v-kalibrasi-alur { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.v-kalibrasi-langkah { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--garis-lembut); }
+.v-kalibrasi-langkah[data-aktif='true'] { border-color: var(--teal-200); background: var(--teal-50); }
+.v-kalibrasi-langkah[data-selesai='true'] { opacity: 0.85; }
+.v-kalibrasi-langkah strong { display: block; font-size: var(--fs-sm); margin-bottom: 4px; }
+.v-kalibrasi-langkah small { font-size: var(--fs-xs); color: var(--ink-3); }
+.v-kalibrasi-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 var(--fs-xs) var(--font-data); background: var(--latar-2); color: var(--ink-2); }
+.v-kalibrasi-langkah[data-aktif='true'] .v-kalibrasi-n { background: var(--teal); color: #fff; }
+.v-kalibrasi-langkah[data-selesai='true'] .v-kalibrasi-n { background: var(--st-normal); color: #fff; }
+.v-kalibrasi-baris { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.v-kalibrasi-data { font: var(--fs-xs) var(--font-data); color: var(--ink-2); }
+.v-kalibrasi-input { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-xs); color: var(--ink-2); }
+.v-kalibrasi-input input { width: 76px; }
+.v-kalibrasi-json { margin: 0 0 var(--sp-3); padding: 12px; border-radius: var(--r-md); background: var(--malam-900); color: #bfe7e3; font: 11.5px/1.5 var(--font-data); max-height: 460px; overflow: auto; }
+@media (max-width: 1279.98px) { .v-kalibrasi-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1099.98px) { .v-kalibrasi-dua { grid-template-columns: minmax(0, 1fr); } }

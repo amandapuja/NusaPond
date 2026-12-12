@@ -1,0 +1,590 @@
+PROGRAM INKUBASI & KOMPETISI KLIKSTART 4.0
+Product Requirements Document (PRD), Template Business Case Brief & Lampiran Teknis — Sistem Akuakultur Cerdas Terintegrasi Keamanan Siber, Safety Interlock Pakan Prediktif & Pengolahan Limbah Otomatis Berbasis Distributed Edge AIoT
+Informasi Kontrol
+Detail Identitas
+Nama Produk
+[TBD — Pengganti nama lama "NusaPond"] (pengembangan lanjutan dari sistem pemantauan akuakultur NusaPond & arsitektur kontrol adaptif terdahulu)
+Program Target
+KLIKSTART 4.0
+Sektor / Fokus Ekosistem
+Perikanan & Kelautan — Integrated Finfish & Shrimp Aquaculture, Keamanan Siber IoT & Ekonomi Sirkular Limbah
+Komoditas Utama
+Udang (fokus utama dalam ekosistem budidaya terintegrasi udang & ikan)
+Nama Tim
+[TBD — Kandidat: IzinMendahului]
+Anggota Tim
+1. Syahrival Putra Nurraihan — 103032300047 ([Isi Peran])
+2. Ahmad Rifki Dwi Putra Singgih — 103012530057 ([Isi Peran])
+3. Amanda Puja Nur Aini — 103032530021 ([Isi Peran])
+4. Syahran Fadhil Dafanindra — 103012500120 ([Isi Peran])
+5. Sendy Dwi Wijaya — 103012400342 ([Isi Peran])
+6. Christian Galeno — 103012500320 ([Isi Peran])
+Asal Institusi
+Telkom University
+Arsitektur Inti
+Distributed Cluster (1 Master Smart Security Gateway Arduino Uno Q 4GB + N Sensor Node ESP32 + Unit Pemisah Limbah Otomatis Closed-Loop + Web Platform Digital Twin)
+Versi & Status Dokumen
+Draft v1.0 — Target Finalisasi Identitas & Proposal KLIKSTART 4.0 (Minggu, tgl 15)
+
+Panduan Penggunaan Template
+Dokumen ini disusun dalam dua bagian utama agar langsung memenuhi ketentuan seleksi proposal, pitching bisnis, dan pengembangan teknis pada program KLIKSTART 4.0. Bagian A dirancang padat sebagai Template Business Case Brief & Kerangka Model Bisnis, sedangkan Bagian B memuat Product Requirements Document (PRD) lengkap, ruang lingkup (In-Scope/Out-of-Scope), bingkai siap-tempel untuk visualisasi lapangan dan skematik arsitektur, spesifikasi fungsional terintegrasi (IoT budidaya, keamanan siber, antarmuka lokal, web Digital Twin, dan mekanisme pemisah limbah otomatis anti-mampet), prosedur kalibrasi, matriks FSM, rincian anggaran (BOM), manajemen risiko, serta roadmap & daftar keputusan terbuka. Ganti seluruh teks di dalam tanda kurung siku [...] atau label [TBD] sesuai keputusan final tim sebelum mengekspor ke PDF.
+
+
+
+BAGIAN A: BUSINESS CASE BRIEF — [TBD — NAMA PRODUK]
+Program Target: KLIKSTART 4.0 | Sektor Perikanan & Kelautan (Integrated Finfish & Shrimp Aquaculture, Keamanan Siber IoT & Ekonomi Sirkular Limbah) | Tim: [TBD — Kandidat: IzinMendahului]
+1. Profil Bisnis & Target Pengguna
+•  Segmen Pengguna Utama (Budidaya): Petambak udang skala menengah & modern (serta pelaku usaha Integrated Finfish & Shrimp Aquaculture — budidaya udang dan ikan yang menggantikan fokus awal ikan lele/nila guna meningkatkan nilai ekonomis dan daya saing produk) yang membutuhkan kontrol kualitas air presisi, mitigasi risiko gagal panen akibat fluktuasi cuaca/oksigen, keamanan infrastruktur IoT, serta antarmuka yang mudah dioperasikan secara daring maupun luring.
+•  Mitra Hilirisasi Limbah (Segmen B2B): Pabrik / industri pengolah pupuk sebagai target pembeli potensial bahan baku Pupuk Organik Cair (POC) mentah hasil pemisahan mekanis otomatis dari limbah tambak.
+•  Lokasi Spesifik Target: [Isi Kecamatan / Kawasan Tambak Target, misal: Kawasan Tambak Pantura Jawa Barat / Kabupaten Bandung, Jawa Barat].
+•  Skala Usaha & Desain Kolam: Klaster kolam terpal cekung dengan sistem aerator (batu aerator/pompa udara atau pengarah aliran hemat biaya) — menggunakan dimensi ringkas 5×5 meter untuk prototipe fisik/uji coba dan rancangan diameter ~6 meter untuk skala operasional komersial (skala 10×10 m dinilai terlalu besar untuk tahap prototipe) dengan siklus panen 2,5–3 bulan.
+2. Latar Masalah Nyata
+Produk ini merupakan pengembangan lanjutan dari sistem pemantauan akuakultur sebelumnya (NusaPond) menjadi ekosistem Integrated Finfish & Shrimp Aquaculture yang terintegrasi secara end-to-end. Di lapangan, petambak udang dan ikan masih banyak mengandalkan pemberian pakan manual serta pengecekan kualitas air secara visual; sementara sistem akuakultur berbasis IoT konvensional masih menyisakan tiga celah utama:
+1. Keterbatasan Pemantauan & Otomasi Kualitas Air: Sisa pakan dan feses di dasar kolam memicu lonjakan amonia (NH₃) serta fluktuasi pH drastis saat pergantian cuaca atau siklus siang–malam. Sistem IoT sebelumnya belum menyertakan sensor Dissolved Oxygen (DO) dan prediksi kondisi cuaca yang sangat krusial bagi keberlangsungan hidup udang.
+2. Kerentanan Keamanan Siber & Deteksi Kerusakan Perangkat IoT: Perangkat IoT kolam yang terhubung ke jaringan atau terekspos langsung ke IP publik rentan menjadi pintu masuk serangan siber dan kebocoran data operasional. Selain itu, kerusakan perangkat sensor sering kali harus diperiksa secara manual satu per satu oleh operator karena belum adanya deteksi kerusakan otomatis (fault detection).
+3. Limbah Budidaya yang Belum Terkelola & Terpisah Otomatis: Limbah endapan dasar kolam yang kaya unsur hara (NPK) sering langsung dibuang atau belum dipisahkan secara otomatis antara endapan padat dan fraksi cair, sehingga potensi nilai tambah ekonomi sirkular sebagai pupuk padat dan bahan baku POC belum termanfaatkan.
+3. Dampak Masalah / Kerugian Nyata
+•  Kerugian Finansial (Pakan & Mortalitas): Pakan menyumbang 60%–70% dari total biaya operasional. Akibat overfeeding, anjloknya DO/pH, atau lonjakan amonia saat kondisi air kritis dan perubahan cuaca mendadak, petambak berisiko mengalami kematian massal (mass mortality) hingga 20%–35% per siklus dengan estimasi kerugian [Rp 3.000.000–5.000.000+ per klaster kolam per siklus — sesuaikan dengan nilai komoditas udang target].
+•  Kerugian Waktu, Tenaga & Pemeliharaan Perangkat: Pengecekan kualitas air manual, pengurasan dasar kolam, serta pengecekan kerusakan sensor satu per satu menyita waktu 2–3 jam setiap hari dan rawan human error ketika pekerja tetap menebar pakan saat kondisi air sedang kritis.
+•  Risiko Operasional akibat Ancaman Siber: Eksposur langsung perangkat IoT tambak ke jaringan publik membuka celah manipulasi aktuator (pakan/aerasi) atau kebocoran data tambak yang dapat menggagalkan panen.
+•  Hilangnya Potensi Pendapatan Sirkular: Endapan padat dan cairan limbah tambak yang bernilai ekonomis terbuang percuma alih-alih dikonversi menjadi pupuk padat siap pakai dan komoditas bahan baku POC.
+4. Relevansi Solusi AIoT (Mengapa Wajib Sensor + AI + Security Gateway + Waste Separator?)
+Otomasi timer atau logika if-else sederhana tidak cukup karena dinamika kimia air tambak udang bersifat non-linear, sensitif terhadap cuaca, rentan gangguan jaringan, dan menghasilkan beban limbah tinggi:
+•  Pemantauan DO, Prediksi Pergeseran pH & Kontrol Dosing Adaptif / Semi-Otomatis: Menggabungkan pembacaan Dissolved Oxygen (DO) real-time, aerasi/sirkulasi hemat biaya, pengaturan target pH semi-otomatis oleh pengguna, dan AI time-series (pH, TDS, suhu) untuk membedakan fluktuasi normal siang–malam dengan pengasaman berbahaya lalu menghitung durasi tetesan dosing pump pH-Up/Down secara presisi.
+•  Estimasi Risiko Toksisitas Amonia (NH₃) Tanpa Sensor Mahal: Menggantikan sensor amonia air berharga tinggi (~Rp5 juta) dengan model Machine Learning lokal (XGBoost/Random Forest) yang mengestimasi skor toksisitas NH₃ dari kombinasi non-linear pH, suhu, TDS, dan riwayat pakan.
+•  AI Prakiraan Cuaca & Visualisasi Digital Twin: Mengintegrasikan prediksi cuaca berbasis AI pada web Digital Twin untuk membantu petambak mengantisipasi perubahan lingkungan yang memengaruhi kualitas air kolam.
+•  Mekanisme Safety Interlock Pakan & Mode Dual Online/Offline: Saat AI mendeteksi air kotor atau pH/DO kritis, sistem otomatis mengunci fitur pakan (otomatis dan tombol manual di gateway) dan tetap berjalan penuh secara lokal meski koneksi internet terputus.
+•  Perlindungan Keamanan Siber Terpusat & Fault Detection: Seluruh node kolam berlindung di belakang Smart Security Gateway yang menjalankan Device DNA, traffic monitoring, deteksi anomali AI, isolasi jaringan otomatis, decoy-based threat detection, dan deteksi kerusakan sensor (null/anomali) otomatis.
+•  Pemisahan Limbah Padat–Cair Otomatis (Closed-Loop Anti-Clogging): Limbah dasar kolam cekung dialirkan ke unit corong bersaringan stainless steel, katup bermotor, sensor waterflow, dan pengaduk (stirrer) anti-mampet untuk menghasilkan pupuk padat siap pakai dan bahan baku POC cair.
+5. Ringkasan Arsitektur, Model Bisnis & Kelayakan Lapangan
+Untuk menekan biaya per kolam, menjaga efisiensi biaya AI, mengamankan jaringan IoT, dan menghilangkan ketergantungan penuh pada internet, sistem menggunakan arsitektur Distributed Cluster + Smart Security Gateway:
+•  Master Smart Security Gateway (1 Unit — Arduino Uno Q 4GB): Otak Edge AI & Cybersecurity (MPU Linux menjalankan model ML kualitas air, traffic monitoring, AI anomaly detection, Device DNA, network isolation, decoy, Mosquitto MQTT Broker lokal, SQLite, FastAPI, dan sinkronisasi aman ke Web Platform Digital Twin) sekaligus Real-Time Controller (MCU STM32 menangani Hard Safety Interlock fisik, tombol kontrol manual, lampu indikator, buzzer, dan antarmuka lokal yang di-upgrade ke layar 3,5–5 inci dengan indikator kecepatan jaringan Mbps dan status Offline/Online).
+•  Sensor & Actuator Node (1 Unit/Kolam — ESP32): Node ekonomis di tiap kolam yang membaca sensor pH, TDS, suhu DS18B20, level ultrasonik JSN-SR04T dengan teknik Sequential Reading (MOSFET pemutus daya TDS untuk mencegah ground loop pada sensor pH), serta Sensor DO (pengadaan fisik bertahap pasca-pendanaan). Node ini menggerakkan Servo Pakan, Aerator/pompa udara, Dosing Pump pH, dan terintegrasi dengan Unit Pemisah Limbah (katup bermotor, sensor waterflow, pengaduk) melalui Wi-Fi Lokal + MQTT (JSON).
+•  Platform Web Cloud (Digital Twin & AI Cuaca): Di-deploy pada platform cloud dengan auto-deploy GitHub (Vercel atau Railway dengan database terintegrasi) dan rencana custom domain .my.id (~Rp15.000) saat pitching/pasca-seleksi, menghindari penggunaan server lokal yang rentan restart otomatis pada tengah malam.
+Pertimbangan Model Bisnis (Persiapan Pitching KLIKSTART 4.0)
+•  Analisis Pasar & Monetisasi: Proposal wajib melengkapi estimasi ukuran pasar (TAM, SAM, SOM) serta skema penjualan perangkat/ekosistem yang jelas (B2B kepada kelompok petambak/tambak modern & mitra pabrik pupuk, dan/atau B2C kepada petambak mandiri).
+•  Strategi Komersialisasi Limbah: Endapan padat langsung dimanfaatkan sebagai pupuk padat siap pakai (tanpa mesin pengering/pemanas berdaya tinggi), sedangkan fraksi cair (bahan baku POC) diarahkan untuk dijual mentah secara B2B ke pabrik/industri pengolah pupuk guna menghindari hambatan regulasi dan tingginya biaya uji laboratorium standar kementerian untuk penjualan ritel pada tahap awal.
+•  Efisiensi Biaya AI & Kelayakan Investasi: Menghindari ketergantungan penuh pada pemanggilan API AI eksternal yang boros biaya per permintaan dengan memaksimalkan inferensi lokal (Edge AI) di gateway. Biaya prototipe fisik 1 kolam uji coba (5×5 m) berkisar Rp 4.405.000 (basis pra-hibah) hingga Rp 6.905.000 (lengkap dengan Sensor DO pasca-pendanaan KLIKSTART 4.0) dengan biaya cloud Rp 0/bulan pada tahap awal dan proyeksi balik modal klaster operasional dalam 2 siklus panen (5–6 bulan).
+
+
+BAGIAN B: PRODUCT REQUIREMENTS DOCUMENT (PRD) & LAMPIRAN TEKNIS
+PRODUCT REQUIREMENTS DOCUMENT (PRD) — [TBD — NAMA PRODUK]
+1. Executive Summary, Proposisi Nilai Utama & Ruang Lingkup
+Produk ini adalah ekosistem kendali budidaya udang dan ikan (Integrated Finfish & Shrimp Aquaculture) berbasis Distributed Edge AIoT yang dikembangkan dari sistem sebelumnya (NusaPond) untuk diajukan pada program KLIKSTART 4.0. Sistem ini mengintegrasikan pemantauan kualitas air presisi (DO, pH, TDS, suhu, cuaca), mekanisme penguncian pakan otomatis (Safety Interlock), stabilisasi pH semi-otomatis/prediktif, perlindungan keamanan siber IoT terpusat di gateway, serta pemisahan limbah padat–cair otomatis anti-mampet.
+Proposisi Nilai Utama
+•  Zero Overfeeding Accident & Presisi Kualitas Air Udang: Kunci ganda (hardware & software interlock), sensor DO, aerasi terarah di kolam cekung, kontrol pH semi-otomatis/prediktif, dan AI Prakiraan Cuaca memastikan pakan hanya dijatuhkan saat kondisi air terverifikasi aman.
+•  True Edge AI & Mode Dual Online/Offline (Hemat Biaya AI): Seluruh inferensi ML inti, database lokal, dan kontrol esensial berjalan lokal di Arduino Uno Q 4GB tanpa bergantung pada API AI eksternal yang boros maupun koneksi internet terus-menerus, sambil tetap terhubung ke Web Digital Twin (Vercel/Railway) saat daring.
+•  Centralized IoT Cybersecurity & Auto-Fault Detection: Smart Security Gateway mengisolasi perangkat kolam dari paparan IP publik melalui Device DNA, pemantauan trafik, AI anomaly detection, isolasi otomatis, decoy, dan deteksi kerusakan sensor otomatis.
+•  Sirkular Ekonomi Limbah Otomatis (Waste-to-Value): Unit pemisah corong closed-loop anti-mampet memisahkan buangan dasar kolam menjadi pupuk padat siap pakai dan bahan baku POC cair siap jual B2B ke pabrik pengolah pupuk.
+
+Ruang Lingkup Produk (Product Scope)
+Kategori
+Masuk Ruang Lingkup (In-Scope — Tahap Proposal & MVP)
+Di Luar Ruang Lingkup (Out-of-Scope / Ditunda)
+Budidaya & Sensor
+Sensor DO (pengadaan fisik pasca-pendanaan), sensor pH, TDS, suhu DS18B20, level JSN-SR04T, kontrol pH semi-otomatis/prediktif, pakan otomatis/manual dengan Safety Interlock, desain kolam terpal cekung (prototipe 5×5 m, rancangan skala operasional ~6 m), aerasi menggunakan batu aerator/pompa udara atau pengarah aliran hemat biaya.
+Kincir air (paddle wheel) komersial besar (biaya tinggi ~Rp5 juta+ dan ukuran terlalu besar), sensor amonia air fisik (~Rp5 juta — digantikan estimasi AI), serta kamera pemantau hama (burung/kepiting/kakap tidak relevan untuk kolam terpal berjaring).
+Keamanan Siber
+Modul keamanan siber terintegrasi di sisi gateway (Device DNA, traffic monitoring, deteksi anomali AI, isolasi jaringan otomatis, decoy-based threat detection, notifikasi kerusakan perangkat/fault detection).
+Produk perangkat keras keamanan siber generik yang berdiri sendiri (standalone) di luar konteks ekosistem akuakultur.
+Gateway & UI Lokal
+Upgrade layar gateway dari OLED 1,3" ke layar lebih besar (3,5–5 inci), indikator kecepatan jaringan (Mbps), tombol kontrol manual, lampu indikator, buzzer alarm, dan dukungan mode Dual Online/Offline.
+Penggantian total arsitektur controller kolam (node ESP32) di luar gateway.
+Platform Web & AI
+Web dashboard responsif dengan visualisasi Digital Twin, fitur AI Prakiraan Cuaca, model AI prediksi NH₃/pH & anomali jaringan, dan pusat notifikasi status/keamanan real-time.
+Pengembangan aplikasi mobile native Android/iOS (fokus tahap awal pada Web App responsif).
+Pengolahan Limbah
+Pemisah limbah padat–cair otomatis berbasis corong, saringan stainless steel, katup bermotor otomatis, sensor waterflow, dan pengaduk (stirrer) anti-mampet dengan Max Cycle Detection.
+Mesin pengering/pemanas pupuk padat (biaya alat dan konsumsi daya listrik terlalu tinggi) serta sertifikasi uji lab POC ritel mandiri ke kementerian pada tahap awal.
+
+2. Target Pengguna & Persona
+Persona
+Peran & Profil
+Kebutuhan Utama
+Pak Hendra
+(42 thn)
+Pemilik Tambak Udang / Pengelola Klaster Modern (kolam terpal cekung ~6 m, budidaya udang & ikan)
+Memantau kualitas air (DO, pH, TDS, suhu, prediksi cuaca) seluruh kolam dari satu dashboard Digital Twin tanpa biaya API/cloud tinggi, menekan FCR, mencegah gagal panen mendadak, melindungi perangkat IoT dari serangan siber, dan mengubah limbah menjadi pemasukan tambahan.
+Kang Dedi
+(27 thn)
+Operator / Penjaga Kolam Harian
+Memberi pakan secara aman (terlindungi interlock), mengatur target pH semi-otomatis, memantau layar lokal 3,5–5" saat internet mati, mengetahui sensor mana yang rusak secara otomatis tanpa cek satu per satu, dan memanen pupuk padat saat ada notifikasi penuh tanpa membongkar saringan.
+Mitra Pabrik Pupuk (B2B)
+Industri / Pabrik Pengolah Pupuk Organik
+Memperoleh pasokan bahan baku Pupuk Organik Cair (POC) mentah yang telah tersaring bersih dari padatan kasar secara konsisten dari klaster tambak untuk diproses lanjut dan disertifikasi sesuai standar ritel kementerian.
+
+3. Tujuan Produk & Metrik Keberhasilan / KPI
+Kategori
+Metrik KPI
+Target
+Program KLIKSTART 4.0
+Kesiapan seleksi proposal & inkubasi
+Proposal teknis + bisnis (TAM, SAM, SOM) & prototipe Web Digital Twin lolos pendanaan prototipe fisik
+Operasional & Bisnis
+Penurunan pemborosan pakan (FCR)
+≥ 15% lebih hemat
+Operasional & Bisnis
+Penurunan angka kematian udang/ikan (mortalitas)
+< 8% per siklus
+Performa AI Kualitas Air
+Akurasi klasifikasi risiko toksisitas NH₃
+F1-Score ≥ 0,88
+Keamanan Aktuator
+Respons waktu Safety Interlock (blokir tombol manual)
+< 200 ms
+Keamanan Siber & Kesehatan IoT
+Cakupan inventarisasi & deteksi kerusakan sensor
+100% node terpetakan via Device DNA, 0 eksposur IP publik langsung, isolasi otomatis & deteksi null/anomali real-time
+Kualitas Sensor
+Error pembacaan pH pasca-kalibrasi & Sequential Reading
+≤ ±0,15 pH
+Keandalan Mode Offline
+Keberlangsungan operasi esensial saat internet putus
+100% fungsi pakan, pH, interlock & UI lokal 3,5–5" tetap aktif
+Keberlanjutan & Limbah
+Pemisahan limbah dasar & siklus anti-mampet
+100% air buangan bottom drain teralihkan ke unit pemisah corong (pupuk padat + bahan baku POC B2B) dengan Max Cycle Detection
+
+4. Visualisasi Implementasi Lapangan & Arsitektur Sistem
+Sistem mengadopsi topologi Distributed Cluster (Hub & Node) yang diperluas dengan Smart Security Gateway, Unit Pemisah Limbah Otomatis, dan Cloud Web Digital Twin. Satu Master Smart Security Gateway (Arduino Uno Q 4GB) mengelola beberapa Sensor & Actuator Node ekonomis (ESP32) yang terpasang di tiap kolam terpal cekung, mengamankan seluruh trafik lokal sebelum terhubung ke cloud, serta mengoordinasikan pembuangan limbah terpusat ke unit corong pemisah.
+[TEMPATKAN GAMBAR 1 DI SINI — Visualisasi Tata Letak Lapangan Ekosistem: Kolam Terpal Cekung (Prototipe 5×5 m / Operasional ~6 m) dengan Aerator, Node ESP32 (pH, TDS, Suhu, Level, DO), Auto-Feeder, Master Smart Security Gateway Arduino Uno Q 4GB (Layar 3,5–5"), Unit Corong Pemisah Limbah Anti-Mampet (Saringan, Katup Bermotor, Waterflow, Stirrer), Wadah Pupuk Padat, dan Tangki Bahan Baku POC]
+Gambar 1. Visualisasi Tata Letak Lapangan Ekosistem Akuakultur Cerdas & Unit Pemisah Limbah.
+Skematik Koneksi & Split-Processing Dual-Brain
+Pada Master Smart Security Gateway (Arduino Uno Q 4GB), beban komputasi dipisahkan secara deterministik:
+•  MPU Qualcomm Dragonwing (Linux Debian 4GB RAM): Menjalankan Mosquitto MQTT Broker lokal, model AI XGBoost (prediksi risiko NH₃ & pH), Modul Keamanan Siber & Kesehatan Perangkat (Device DNA, traffic monitoring, AI anomaly detection, automatic network isolation, decoy-based threat detection, dan fault detection), database SQLite, FastAPI, dashboard lokal, serta konektor aman ke Cloud Web Platform (Digital Twin & AI Prakiraan Cuaca di Vercel/Railway).
+•  MCU STM32U585 (real-time bare-metal/Zephyr): Terhubung melalui jalur internal IPC/Serial Bridge untuk mengendalikan Hard Safety Interlock fisik, tombol kontrol manual, lampu indikator penanda, buzzer peringatan, dan sinkronisasi antarmuka layar lokal 3,5–5 inci secara deterministik tanpa risiko lag dari OS Linux.
+[TEMPATKAN GAMBAR 2 DI SINI — Skematik Koneksi & Arsitektur Distributed Cluster: ESP32 Sensor Node (Kolam) + Unit Pemisah Limbah (Waterflow, Motorized Valve, Stirrer) ↔ Master Smart Security Gateway Arduino Uno Q 4GB (MPU Linux + Security Layer + MCU STM32 + Layar 3,5–5") ↔ Cloud Web Platform Digital Twin & AI Prakiraan Cuaca (Vercel / Railway)]
+Gambar 2. Skematik Koneksi, Lapisan Keamanan Siber & Arsitektur Kendali Multi-Kolam.
+Lapisan
+Jalur Komunikasi
+Protokol / Standar
+Tujuan Teknis
+Hardware Layer
+Sensor & Aktuator ↔ ESP32 / MCU STM32
+1-Wire, I2C, Analog/ADC, PWM, GPIO, Pulse (Waterflow)
+Akuisisi sensor presisi 16-bit (ADS1115 untuk pH, TDS, DO), suhu DS18B20, ultrasonik JSN-SR04T, sensor waterflow, pemutus daya MOSFET TDS, kontrol servo pakan, aerator, pompa dosing, motorized ball valve, stirrer, tombol manual, lampu indikator, buzzer, dan layar 3,5–5 inci.
+Network & Security Layer
+ESP32 Node (Kolam & Limbah) ↔ Arduino Uno Q (Smart Security Gateway)
+Wi-Fi Local AP + MQTT (JSON, QoS 1, LWT) + Security Proxy
+Pengiriman telemetri & perintah aktuator dua arah tanpa internet; seluruh node berada di jaringan lokal privat (tidak terekspos IP publik) dengan Device DNA, traffic monitoring, AI anomaly detection, auto network isolation, decoy, dan LWT/fault detection otomatis.
+Internal Bus
+MPU Linux ↔ MCU STM32 (Internal Uno Q)
+IPC / Serial Bridge (RPC)
+Sinkronisasi keputusan AI, status keamanan, dan status koneksi dengan mekanisme penguncian fisik (Hard Safety Interlock), tombol kontrol manual, lampu indikator, buzzer, dan antarmuka lokal.
+Local Application Layer
+Arduino Uno Q (Master) ↔ Layar 3,5–5" & HP/Tablet Lokal
+HTTP REST API, WebSocket & Local Display UI
+Akses dashboard lokal dalam Mode Dual Online/Offline, grafik real-time, indikator kecepatan jaringan (Mbps), indikator status "Offline", kontrol target pH semi-otomatis, pemicu pakan manual, dan Guided Calibration.
+Cloud & Digital Twin Layer
+Master Gateway ↔ Platform Web Cloud (Vercel / Railway)
+HTTPS / WSS / Secure MQTT Bridge
+Auto-deploy dari GitHub dengan database terintegrasi dan dukungan custom domain (.my.id ~Rp15.000 saat pitching/pasca-seleksi); menyajikan Web Digital Twin, AI Prakiraan Cuaca, dan Pusat Notifikasi Terpadu tanpa risiko server lokal restart tengah malam.
+
+5. Kebutuhan Fungsional & Spesifikasi Teknis (Prioritas MoSCoW)
+5.1 Modul Monitoring & Otomasi Budidaya (IoT Kolam)
+•  FR-01 — Pemantauan Oksigen Terlarut (DO) [MUST HAVE — Pengadaan fisik pasca-pendanaan]: Sistem dilengkapi sensor Dissolved Oxygen (DO) untuk memantau kadar oksigen terlarut di dalam kolam udang secara real-time, terhubung ke node ESP32 untuk memicu peringatan dan peningkatan aerasi saat DO mendekati batas kritis.
+•  FR-02 — Akuisisi Sensor Presisi & Sequential Reading [MUST HAVE]: Sensor TDS ditenagai melalui MOSFET Switch yang dikendalikan GPIO ESP32 dengan siklus pembacaan wajib berurutan: Nyalakan TDS → Stabilisasi → Baca TDS → Matikan VCC TDS total → Jeda Isolasi → Baca pH (ADS1115 16-bit) → Baca suhu DS18B20 → Baca level JSN-SR04T & DO. Teknik ini menghilangkan gangguan ground loop pada sensor pH tanpa perlu isolator galvanik mahal.
+•  FR-03 — Pengaturan pH Semi-Otomatis & Stabilisasi Dosing Prediktif [MUST HAVE]: Pengguna dapat memilih atau mengatur target nilai pH melalui sistem (web/dashboard lokal), lalu perangkat menyesuaikan kondisi pH secara semi-otomatis menggunakan dosing pump pH-Up/Down. Saat pH menyimpang di luar ambang aman (mis. < 6,5 atau > 8,2, dikalibrasi ulang sesuai rentang udang), AI menghitung durasi tetesan proporsional (maksimal 4 detik per siklus) guna mencegah pH shock.
+•  FR-04 — Mesin Evaluasi AI Kualitas Air (Estimasi NH₃ & Porsi Dinamis) [MUST HAVE]: Menggunakan input [pH, TDS, Suhu, pH_delta, jam_harian, riwayat_pakan] (serta DO saat tersedia), model XGBoost / Random Forest lokal di MPU Arduino Uno Q memprediksi probabilitas risiko toksisitas amonia NH₃ (0,00–1,00) sebagai pengganti sensor amonia mahal (~Rp5 juta). Porsi pakan diklasifikasikan dinamis: ALLOW_100% (optimal), ALLOW_REDUCED_50% (risiko sedang 0,40–0,69 atau suhu < 24 °C), dan LOCKOUT_0% (kritis).
+•  FR-05 — Kontrol Pakan Otomatis & Manual dengan FSM & Hard Safety Interlock [MUST HAVE]: Sistem mendukung penjadwalan pakan otomatis sekaligus tombol fisik di gateway untuk pemicuan pakan manual. Status kunci (feed_lock = true) disimpan redundan di Master Gateway (MPU + STM32) dan ESP32 Node sebagai failsafe lokal. Menekan tombol Manual Feed saat air kritis/terkunci memicu penolakan instan (< 200 ms), servo diam, buzzer berbunyi, dan alasan penolakan tampil di layar.
+•  FR-06 — Sistem Aerasi & Sirkulasi Air Kolam Cekung [MUST HAVE]: Menyediakan suplai oksigen menggunakan aerator hemat biaya (batu aerator terhubung ke pompa udara atau pengarah aliran air — tanpa paddle wheel mahal) sekaligus menciptakan pola aliran yang mengarahkan endapan kotoran ke titik tengah dasar kolam cekung tanpa membahayakan udang.
+•  FR-07 — Guided Calibration & Deteksi Sensor Drift [SHOULD HAVE]: Operator dapat melakukan kalibrasi pH 2-point/3-point, TDS, dan DO langsung melalui dashboard tanpa mengedit kode program. Parameter kalibrasi tersimpan permanen pada calibration.json per kolam disertai deteksi sinyal datar (biofouling).
+5.2 Modul Keamanan Siber & Kesehatan Perangkat (Smart Security Gateway)
+Seluruh proteksi jaringan dipusatkan pada Smart Security Gateway agar perangkat sensor kolam tidak terekspos langsung ke jaringan publik:
+•  FR-08 — Device DNA & Inventarisasi Otomatis [MUST HAVE]: Gateway secara otomatis mengidentifikasi, memetakan profil unik (Device DNA — MAC, pola paket, topik MQTT, identitas firmware), dan mencatat seluruh perangkat IoT yang terhubung ke jaringan lokal.
+•  FR-09 — Monitoring Trafik & AI Anomaly Detection [MUST HAVE]: Memantau lalu lintas jaringan lokal dan keluar–masuk secara berkelanjutan serta menjalankan model AI ringan di sisi edge untuk mendeteksi aktivitas mencurigakan, akses tidak sah, lonjakan paket abnormal, atau indikasi kebocoran data/IP.
+•  FR-10 — Automatic Network Isolation [MUST HAVE]: Mengisolasi perangkat IoT secara otomatis dari jaringan utama (pemutusan izin komunikasi/karantina VLAN/ACL broker) apabila perangkat terdeteksi berisiko, berperilaku menyimpang, atau terkompromi.
+•  FR-11 — Decoy-Based Threat Detection [SHOULD HAVE]: Menyediakan mekanisme deteksi ancaman berbasis umpan (decoy / honeypot layanan ringan pada gateway) untuk menjebak dan menangkap upaya intrusi atau pemindaian jaringan.
+•  FR-12 — Deteksi Kerusakan Perangkat (Fault Detection) [MUST HAVE]: Mendeteksi kegagalan perangkat keras atau sensor secara otomatis (misalnya saat sensor mengirim nilai null, nilai ekstrem di luar rentang fisik, sinyal datar terus-menerus, atau node terputus via MQTT LWT) dan langsung mengirimkan notifikasi detail perangkat bermasalah ke dashboard pemantauan sehingga operator tidak perlu memeriksa sensor satu per satu.
+5.3 Modul Antarmuka Lokal & Mode Offline (Edge Gateway UI)
+•  FR-13 — Peningkatan Layar Dashboard Lokal [MUST HAVE]: Mengganti modul OLED 1,3" sebelumnya dengan layar berukuran lebih besar (3,5–5 inci) agar tampilan status multi-kolam, peringatan keamanan, dan kontrol lokal terlihat jelas, adaptif, dan tidak pecah.
+•  FR-14 — Mode Dual Online/Offline [MUST HAVE]: Sistem tetap menjalankan seluruh fungsi esensial (otomatisasi/kontrol manual pakan dengan interlock, pengaturan pH, aerasi, pemisahan limbah, dan penyimpanan log lokal) ketika koneksi internet terputus, serta menampilkan indikator status "Offline" secara jelas pada layar gateway.
+•  FR-15 — Indikator Telemetri, Lampu Penanda & Kualitas Jaringan Lokal [MUST HAVE]: Layar gateway menampilkan status operasional tiap kolam, status tangki limbah/pupuk, badge FSM, indikator lampu LED penanda (Normal/Warning/Lockout/Security Alert), tombol kontrol manual, serta informasi kecepatan/kualitas jaringan dalam satuan Mbps.
+5.4 Modul Platform Web, Digital Twin & AI
+•  FR-16 — Visualisasi Digital Twin [MUST HAVE]: Menyediakan representasi digital interaktif dari kondisi kolam udang/ikan, node sensor, status aktuator, dan unit pemisah limbah pada aplikasi web responsif (di-deploy di Vercel/Railway) sebagai alat pemantauan intuitif dan nilai jual utama pitching.
+•  FR-17 — AI Prakiraan Cuaca [MUST HAVE]: Mengintegrasikan fitur prediksi cuaca berbasis AI (suhu lingkungan, potensi hujan deras, mendung ekstrem) untuk membantu petambak mengantisipasi penurunan pH, suhu, atau DO kolam, dengan arsitektur pemrosesan hemat biaya (menghindari pemanggilan API AI eksternal yang boros per permintaan).
+•  FR-18 — Pusat Notifikasi Terpadu [MUST HAVE]: Menampilkan peringatan real-time terpusat terkait kondisi kualitas air kritis, status koneksi gateway (Online/Offline & Mbps), insiden keamanan siber/isolasi perangkat, kerusakan sensor (fault detection), dan status kesiapan panen pupuk padat/tangki POC.
+5.5 Modul Pengolahan & Pemisahan Limbah Otomatis (Waste-to-Value)
+Mekanisme pemisah limbah menggabungkan pengendapan gravitasi, filtrasi mekanis, dan siklus anti-mampet otomatis (closed-loop) berbasis sensor waterflow dan pengaduk untuk memisahkan buangan dasar kolam menjadi fraksi padat dan cair secara mandiri.
+•  FR-19 — Otomasi Pengurasan Dasar, Penampungan & Pemisahan Gravitasi [MUST HAVE]: Pada state CLEANING, katup pembuangan dasar membuka untuk mengalirkan endapan dari dasar kolam cekung menuju wadah berbentuk corong. Sensor ultrasonik JSN-SR04T membatasi pengurasan maksimal 15%–20% volume kolam agar udang/ikan tidak stres, lalu menutup katup buang dan membuka katup air bersih (inlet) hingga level normal. Di dalam corong, partikel padat yang lebih berat mengendap ke dasar corong di atas saringan stainless steel dan katup buka-tutup otomatis (motorized ball valve).
+•  FR-20 — Mekanisme Anti-Mampet Otomatis (Closed-Loop) & Max Cycle Detection [MUST HAVE]:
+1. Filtrasi Awal: Katup otomatis di bawah corong terbuka sehingga fraksi cair mengalir melewati saringan menuju tangki POC sementara endapan padat tertahan di atas saringan.
+2. Deteksi Penyumbatan (Clogging): Sensor waterflow di jalur keluaran memantau debit cairan secara real-time. Ketika endapan menutup pori-pori saringan, debit terbaca turun drastis.
+3. Penutupan Katup Otomatis: Sistem otomatis menutup katup bermotor bawah agar proses pengadukan berlangsung aman tanpa mendorong kotoran keluar.
+4. Aktivasi Pengaduk (Anti-Clogging): Sistem menyalakan pengaduk (stirrer) di dalam corong untuk mengangkat tumpukan kotoran padat yang menempel pada permukaan saringan.
+5. Pembukaan Katup & Filtrasi Lanjutan: Setelah pengadukan selesai, katup bawah dibuka kembali agar sisa fraksi cair kembali tersaring lancar.
+6. Logika Berhenti Otomatis (Max Cycle Detection): Untuk membedakan saringan mampet dengan air corong yang sudah habis (tersisa lumpur padat saja), sistem menerapkan batas siklus — jika setelah 2–3 kali siklus pengadukan debit air tetap mendekati nol, sistem menghentikan siklus, menutup katup bawah, dan mengirim notifikasi ke dashboard web serta layar gateway bahwa "Pupuk Padat Siap Dipanen / Dikosongkan".
+•  FR-21 — Output Fraksi Terpisah, Akses Panen & Batasan Desain [MUST HAVE]:
+◦  Fraksi Padat (Pupuk Padat Siap Pakai): Endapan padat yang tertahan di corong langsung dimanfaatkan sebagai pupuk padat tanpa mesin pemanas/pengering tambahan (seperti pemanggang/air fryer) karena biaya alat dan konsumsi daya listriknya terlalu tinggi. Pengambilan endapan dirancang tanpa membongkar saringan melalui keranjang saringan lepas-pasang (removable filter basket) atau katup buang berdiameter besar khusus lumpur padat.
+◦  Fraksi Cair (Bahan Baku POC B2B): Cairan tersaring yang keluar dari katup bawah ditampung di tangki POC sebagai bahan baku mentah untuk dijual secara B2B ke pabrik pengolah pupuk, guna menghindari hambatan regulasi dan biaya uji laboratorium standar kementerian pada tahap awal.
+Komponen Utama Unit Pemisah Limbah
+Komponen
+Fungsi & Spesifikasi Desain
+Dasar Kolam Cekung
+Mengarahkan kotoran udang/ikan dan sisa pakan agar berkumpul secara alami di titik tengah kolam sebelum dialirkan ke unit pemisah.
+Wadah Berbentuk Corong
+Menampung limbah dari kolam dan memusatkan endapan padat (massa jenis lebih berat) ke bagian dasar corong secara gravitasi.
+Saringan (Filter)
+Berbahan stainless steel tahan korosi air tambak dengan mesh terukur dan desain removable filter basket untuk menahan partikel padat sekaligus memudahkan panen.
+Katup Buka-Tutup Otomatis
+Menggunakan motorized ball valve di jalur keluaran cairan agar tidak mudah macet oleh partikel halus dibandingkan katup solenoid membran biasa.
+Sensor Waterflow
+Memantau debit cairan keluaran di bawah katup untuk mendeteksi kondisi tersumbat (clogging) maupun kondisi air habis (Max Cycle Detection).
+Pengaduk (Stirrer)
+Mengaduk limbah di dalam corong saat katup tertutup untuk mengangkat endapan padat yang menempel pada permukaan saringan.
+
+
+Gambar 3. Diagram Alir Mekanisme Pemisahan Limbah Padat–Cair & Siklus Anti-Mampet (Closed-Loop + Max Cycle Detection).
+6. Prosedur & Persamaan Kalibrasi Sensor
+Kalibrasi Sensor pH (2-Point / 3-Point Linear Regression): Celupkan probe pH secara bergantian ke larutan buffer standar pH 4,01, pH 6,86 (atau 7,00), dan pH 9,18 (bilas akuades setiap perpindahan). Sistem menghitung kemiringan (m) dan offset (c) secara otomatis:
+pH = (m × V_pH) + c
+Kalibrasi & Kompensasi Suhu Sensor TDS (2% per °C): Karena konduktivitas air berubah sekitar 2% tiap kenaikan 1 °C dari suhu referensi 25 °C, tegangan mentah (V_raw) wajib dikoreksi menggunakan suhu (T) dari sensor DS18B20:
+V_comp = V_raw / (1 + 0,02 × (T − 25))
+Nilai V_comp kemudian dikonversi ke ppm mentah dan dikalikan faktor koreksi kalibrasi k = TDS_standar / TDS_terbaca (menggunakan larutan standar 342 ppm atau 500 ppm).
+Kalibrasi Sensor DO (Dissolved Oxygen — Tahap Implementasi DO): Dilakukan kalibrasi 1-point pada udara jenuh uap air (100% saturasi oksigen sesuai suhu lingkungan) atau 2-point dengan tambahan larutan nol-oksigen (natrium sulfit 0 mg/L), disertai kompensasi suhu air (T) dan salinitas untuk akurasi budidaya udang.
+Kalibrasi Sensor Waterflow (Unit Pemisah Limbah): Kalibrasi debit aliran menggunakan pengujian volume air terukur (mis. 1 liter) untuk menetapkan ambang debit minimal pemicu siklus anti-mampet secara presisi:
+Q (L/menit) = F_pulsa / K_flow
+
+7. Matriks Transisi Status (FSM, Safety Interlock, Limbah & Keamanan)
+State Aktif
+Pemicu Masuk
+Aksi Aktuator / Sistem Otomatis
+Respons Tombol Manual Feed
+Tampilan Layar 3,5–5" & Web Digital Twin
+NORMAL
+TDS ≤ 600 ppm, Risiko NH₃ < 0,70, pH 6,5–8,2 (atau rentang udang terkalibrasi), DO aman, keamanan normal
+Katup kuras & dosing OFF. Aerator normal. Auto-feeder aktif sesuai jadwal & porsi AI (100% atau 50%).
+DIIZINKAN: Servo membuka sesuai porsi rekomendasi AI.
+Hijau — "AIR SEHAT | DO & pH Aman | Porsi AI: 100% / 50%"
+AERATION_ALERT
+DO turun di bawah ambang aman udang atau peringatan cuaca ekstrem dari AI Prakiraan Cuaca
+Tingkatkan intensitas aerator/pompa udara; porsi pakan diturunkan 50% atau dikunci bila DO kritis.
+TERBATAS / DITOLAK bila DO di bawah batas kritis.
+Kuning/Oranye — "ALERT: DO Rendah / Cuaca Ekstrem — Aerasi Maksimal"
+CLEANING
+TDS > 600 ppm atau Risiko NH₃ ≥ 0,70
+Kunci Pakan AKTIF. Buka katup bottom drain ke unit pemisah limbah hingga batas aman (15–20% volume) → Tutup Drain → Buka Inlet air bersih.
+DITOLAK (LOCKED): Servo diam, buzzer alarm aktif, tombol dashboard nonaktif (< 200 ms).
+Merah — "LOCKOUT: Kuras Dasar ke Unit Pemisah Limbah"
+PH_RECOVERY
+pH di luar target/rentang aman (< 6,5 atau > 8,2, tidak sedang kuras)
+Kunci Pakan AKTIF. Nyalakan Dosing Pump pH-Up/Down sesuai target semi-otomatis & durasi AI (maks. 4 dtk/siklus) → Tunggu homogenisasi → Evaluasi ulang.
+DITOLAK (LOCKED): Servo diam, buzzer alarm aktif, tombol dashboard nonaktif.
+Oranye — "LOCKOUT: Stabilisasi pH Aktif"
+WASTE_ANTI_CLOGGING
+(Unit Limbah)
+Debit sensor waterflow turun drastis saat filtrasi di corong
+Tutup motorized ball valve bawah → Aktifkan pengaduk (stirrer) → Buka kembali katup. Bila 2–3 siklus debit tetap ~0 → pindah ke SLUDGE_HARVEST_READY (tutup katup, stop siklus).
+Tidak memengaruhi interlock kolam secara langsung (independen di unit limbah).
+Biru / Ungu — "LIMBAH: Siklus Anti-Mampet Aktif" / "NOTIF: Pupuk Padat Siap Dipanen"
+SECURITY_ISOLATION
+AI Anomaly Detection / Decoy mendeteksi intrusi atau node IoT terkompromi
+Gateway mengisolasi node terdampak dari jaringan utama secara otomatis; aktuator aman lewat failsafe lokal & notifikasi insiden dikirim ke admin.
+DITOLAK dari jalur jarak jauh/jaringan; hanya kontrol fisik terverifikasi di gateway.
+Merah Berkedip — "SECURITY ALERT: Node Terisolasi — Cek Jaringan"
+
+8. Estimasi Biaya Perangkat / Bill of Materials (BOM) & Analisis Kelayakan
+Tabel 8.1 Master Smart Security Gateway (Cukup 1 Unit per Klaster)
+No
+Komponen
+Spesifikasi / Fungsi
+Qty
+Harga Satuan (Rp)
+Subtotal (Rp)
+1
+Arduino Uno Q 4GB
+Edge AI & Security Gateway Controller (MPU Linux + MCU STM32)
+1
+1.100.000
+1.100.000
+2
+Adaptor USB-C
+Power Supply 5V 3A untuk Master Gateway
+1
+65.000
+65.000
+3
+Layar LCD/TFT 3,5–5 Inci
+Upgrade dari OLED 1,3" — UI lokal adaptif, status Safety Interlock, Online/Offline & indikator Mbps
+1
+300.000
+300.000
+4
+Push Button, LED Indikator & Buzzer
+Tombol kontrol manual/override, lampu indikator status & alarm kunci
+1 set
+35.000
+35.000
+5
+Box Panel IP65 & Aksesoris
+Enclosure waterproof, PCB, kabel jumper, konektor
+1 set
+135.000
+135.000
+Subtotal Master Smart Security Gateway
+Rp 1.635.000
+
+Tabel 8.2 Sensor & Actuator Node (Per 1 Kolam)
+No
+Komponen
+Spesifikasi / Fungsi
+Qty
+Harga Satuan (Rp)
+Subtotal (Rp)
+1
+ESP32 DevKit V1
+Mikrokontroler klien & Wi-Fi lokal (MQTT)
+1
+65.000
+65.000
+2
+Sensor pH Analog
+Modul pH-4502C + Probe elektroda BNC
+1
+220.000
+220.000
+3
+Sensor TDS Analog
+Modul TDS + Probe waterproof
+1
+115.000
+115.000
+4
+Sensor Suhu Air
+DS18B20 waterproof + Resistor 4,7 kOhm
+1
+25.000
+25.000
+5
+Sensor Level Air
+Ultrasonik waterproof (JSN-SR04T)
+1
+65.000
+65.000
+6
+Modul ADC Eksternal
+ADS1115 16-bit (I2C) untuk presisi pH & TDS
+1
+35.000
+35.000
+7
+MOSFET Switch Module
+Pemutus daya TDS (Sequential Reading)
+1
+15.000
+15.000
+8
+Auto-Feeder Mekanik
+Motor Servo MG996R + Corong hopper DIY
+1 set
+95.000
+95.000
+9
+Sistem Aerasi Hemat Biaya
+Pompa udara + batu aerator / pengarah aliran (pengganti paddle wheel)
+1 set
+200.000
+200.000
+10
+Modul Relay 4-Channel
+Kendali katup, pompa dosing, dan aerator
+1
+30.000
+30.000
+11
+Solenoid Valve 12V (Inlet)
+Katup pengisian air bersih otomatis
+1
+75.000
+75.000
+12
+Motorized Ball Valve 12V (Drain)
+Katup pembuangan dasar tahan partikel padat ke unit pemisah
+1
+180.000
+180.000
+13
+Pompa Dosing 12V
+Pompa peristaltik larutan pH-Up & pH-Down
+2
+80.000
+160.000
+14
+Sistem Daya Node
+PSU 12V 5A + Step-Down Buck Converter 5V
+1 set
+95.000
+95.000
+15
+Instalasi & Enclosure
+Box junction IP65, pipa PVC, pelindung kabel
+1 set
+130.000
+130.000
+Subtotal per Node (Basis Pra-Hibah — Tanpa Sensor DO)
+Rp 1.505.000
+16*
+Sensor Dissolved Oxygen (DO) (Pasca-Pendanaan)
+Probe DO + modul pengkondisi sinyal (pengadaan menggunakan dana hibah/inkubasi KLIKSTART 4.0; kisaran Rp 2–3 juta)
+1
+2.500.000
+2.500.000
+Subtotal per Node (Lengkap dengan Sensor DO — Pasca-Hibah)
+Rp 4.005.000
+
+Catatan: Item 16* (Sensor DO ~Rp 2–3 juta) direncanakan pengadaannya menggunakan dana hibah/inkubasi KLIKSTART 4.0 setelah lolos tahap seleksi proposal.
+Tabel 8.3 Unit Pemisah Limbah Otomatis & Infrastruktur Bersama
+No
+Komponen
+Spesifikasi / Fungsi
+Qty
+Harga Satuan (Rp)
+Subtotal (Rp)
+1
+Wadah Corong & Saringan Stainless Steel
+Wadah pemisah gravitasi + keranjang saringan lepas-pasang (removable filter basket) tahan korosi
+1 set
+350.000
+350.000
+2
+Motorized Ball Valve 12V (Keluaran Cairan)
+Katup buka-tutup keluaran cairan bawah corong anti-macet
+1
+180.000
+180.000
+3
+Sensor Waterflow
+Pemantau debit cairan keluaran & pemicu siklus anti-mampet
+1
+55.000
+55.000
+4
+Motor Pengaduk (Stirrer)
+Motor DC 12V + bilah pengaduk & relay/driver untuk angkat endapan padat
+1 set
+165.000
+165.000
+5
+Tangki Penampungan Bahan Baku POC
+Drum HDPE 200L / IBC Tank bekas + float switch penuh
+1
+300.000
+300.000
+6
+Wadah Penampung Pupuk Padat
+Kontainer panen endapan padat siap pakai (tanpa mesin pengering)
+1
+100.000
+100.000
+7
+Kit Kalibrasi Sensor
+Buffer pH 4,01 / 6,86 / 9,18, larutan standar TDS & kalibrasi DO
+1 set
+100.000
+100.000
+8
+Custom Domain Web Digital Twin
+Domain .my.id (tahap pitching/pasca-seleksi; hosting Vercel/Railway tier gratis/trial Rp 0)
+1 thn
+15.000
+15.000
+Subtotal Unit Pemisah Limbah & Infrastruktur Bersama
+Rp 1.265.000
+
+Tabel 8.4 Ringkasan Kelayakan Investasi (Prototipe 5×5 m vs Klaster Operasional ~6 m)
+Komponen / Item Analisis
+Estimasi Nilai / Biaya (Rp)
+Prototipe Uji Coba 1 Kolam (5×5 m) — Basis Pra-Hibah
+(1 Master + 1 Node tanpa DO + 1 Unit Pemisah & Infrastruktur)
+Rp 4.405.000
+(belum termasuk konstruksi kolam terpal cekung)
+Prototipe Uji Coba 1 Kolam (5×5 m) — Lengkap Pasca-Hibah KLIKSTART 4.0
+(termasuk 1 Sensor DO ~Rp 2,5 juta)
+Rp 6.905.000
+Skala Klaster 4 Kolam Operasional (~6 m) — Basis Tanpa DO
+(1 Master + 4 Node + Infrastruktur Bersama)
+Rp 8.920.000
+(rata-rata Rp 2.230.000 / kolam)
+Skala Klaster 4 Kolam Operasional (~6 m) — Lengkap 4 Sensor DO
+Rp 18.920.000
+(rata-rata Rp 4.730.000 / kolam)
+Biaya Cloud, Web Hosting & AI Bulanan (MVP)
+Rp 0 / bulan
+(Edge AI lokal + Vercel/Railway tier gratis/trial; tanpa biaya API AI eksternal per permintaan)
+Estimasi Break-Even Point (BEP)
+2 siklus panen (5–6 bulan)
+(ditopang penghematan pakan ≥ 15%, penurunan mortalitas udang/ikan, serta pendapatan tambahan pupuk padat & bahan baku POC B2B)
+
+9. Kebutuhan Non-Fungsional & Manajemen Risiko (Edge Cases)
+•  Mode Dual Online/Offline (Offline-First): 100% fungsi monitoring inti, inferensi AI kualitas air, Safety Interlock, kontrol pH/pakan, dan dashboard lokal (layar 3,5–5 inci) tetap beroperasi saat koneksi internet terputus.
+•  Keamanan Jaringan Terpusat: Seluruh sensor & aktuator kolam beroperasi di jaringan lokal privat di belakang Smart Security Gateway tanpa eksposur langsung ke IP publik.
+•  Keandalan Deployment Web Cloud: Aplikasi Web Digital Twin di-deploy pada Vercel atau Railway (auto-deploy dari GitHub, database terintegrasi, dukungan custom domain .my.id). Penggunaan server lokal yang rentan restart otomatis pada tengah malam harus dihindari.
+•  Efisiensi Biaya AI: Arsitektur memprioritaskan inferensi lokal (Edge AI) dan pemrosesan hemat biaya agar tidak bergantung penuh pada pemanggilan API AI eksternal yang mahal per permintaan.
+•  Ketahanan Lapangan & Skalabilitas Kolam: Enclosure minimal IP65 tahan hujan/kelembapan tambak serta material stainless steel tahan korosi pada saringan limbah; rancangan mendukung skala prototipe 5×5 meter hingga skala komersial ~6 meter.
+•  Penguasaan Kode Modular: Kode Python dan C++ disusun modular agar seluruh anggota tim menguasai setiap baris logika saat sesi tanya jawab panelis.
+Matriks Manajemen Risiko & Edge Cases
+Risiko / Edge Case
+Dampak
+Strategi Mitigasi
+Interferensi probe TDS merusak bacaan pH (ground loop)
+Data pH kacau & salah dosing
+Sequential Reading berbasis MOSFET pemutus VCC sensor TDS sebelum pembacaan pH.
+Saringan pemisah limbah mampet oleh endapan padat
+Cairan POC tidak mengalir / meluap
+Siklus closed-loop otomatis: sensor waterflow deteksi debit turun → tutup motorized ball valve → aktifkan stirrer → buka katup.
+Air di corong sudah habis (tersisa lumpur padat saja) sehingga waterflow terbaca rendah terus
+Pengaduk berputar terus-menerus tanpa henti
+Logika Max Cycle Detection: setelah 2–3 siklus pengadukan debit tetap ~0, hentikan siklus, tutup katup, dan kirim notifikasi "Pupuk Padat Siap Dipanen".
+Tangki bahan baku POC penuh saat kolam perlu dikuras
+Air limbah meluap
+Sensor level/float switch di tangki POC menunda kuras otomatis (dengan kunci pakan tetap aktif) dan memicu notifikasi pengosongan tangki.
+OS Linux MPU hang atau reboot saat pengurasan
+Katup terbuka terus atau kunci pakan terlepas
+Watchdog timer ESP32 membatasi durasi maksimal katup Drain (maks. 3 menit) & MCU STM32 mempertahankan lock fisik secara independen.
+Serangan siber, akses ilegal, atau kebocoran data/IP pada perangkat IoT
+Manipulasi aktuator pakan/aerasi atau kebocoran data tambak
+Proteksi terpusat di Smart Security Gateway: Device DNA, traffic monitoring, AI anomaly detection, decoy, dan Automatic Network Isolation.
+Kegagalan sensor mendadak (nilai null / anomali) atau probe berlumut (biofouling)
+Prediksi AI meleset & operator harus cek sensor satu per satu
+Modul Fault Detection + deteksi data datar + MQTT LWT otomatis mengirim notifikasi detail node/sensor rusak ke dashboard & layar lokal, ditambah Guided Calibration.
+Koneksi internet di area tambak terputus
+Pemantauan cloud terhenti
+Mode Dual Online/Offline menjaga seluruh otomasi dan kontrol lokal tetap berjalan dengan indikator status "Offline" jelas di layar 3,5–5 inci.
+Hambatan regulasi uji lab POC ritel & tingginya daya pengering pupuk padat
+Biaya operasional membengkak & legalitas ritel terhambat
+Fraksi cair dijual mentah secara B2B ke pabrik pengolah pupuk; pupuk padat dimanfaatkan langsung tanpa mesin pemanas/pengering.
+Keterbatasan anggaran komponen mahal (Sensor DO) sebelum pendanaan
+Prototipe fisik belum lengkap saat tahap seleksi awal
+Pengadaan sensor DO (~Rp2–3 juta) dijadwalkan pasca-pendanaan/inkubasi KLIKSTART 4.0; tahap seleksi menggunakan demonstrasi Web Digital Twin + simulasi arsitektur.
+
+10. Roadmap Pengerjaan KLIKSTART 4.0 & Keputusan Terbuka (Open Questions)
+Tahapan Eksekusi & Milestone KLIKSTART 4.0
+Tahap
+Target Waktu
+Fokus Deliverable
+Target Status
+Tahap 1 — Finalisasi Identitas & Proposal
+Target:
+Minggu, tgl 15
+Menentukan nama produk final pengganti NusaPond dan memfinalisasi nama tim IzinMendahului; menyusun proposal lengkap KLIKSTART 4.0 (aspek teknis, keamanan siber, pemisah limbah otomatis, dan model bisnis TAM–SAM–SOM); menyiapkan mockup/tangkapan layar & deployment prototipe Web Digital Twin di Vercel/Railway.
+Submisi Proposal Lengkap
+Tahap 2 — Seleksi & Pitching KLIKSTART 4.0
+Masa Seleksi & Pitching
+Presentasi prototipe perangkat lunak (Digital Twin, simulasi Safety Interlock, simulasi arsitektur Security Gateway & siklus pemisah limbah, AI Prakiraan Cuaca), aktivasi custom domain .my.id (~Rp15.000), serta validasi model bisnis B2B/B2C di hadapan panelis.
+Lolos Inkubasi & Pendanaan
+Tahap 3 — Inkubasi & Realisasi Hardware
+Pasca-Pendanaan
+Pengadaan komponen fisik (termasuk Sensor DO ~Rp2–3 juta, layar gateway 3,5–5 inci, komponen mekanis pemisah limbah corong + motorized ball valve + stirrer), serta perakitan prototipe kolam terpal cekung skala uji coba 5×5 meter.
+Prototipe Fisik Terintegrasi
+Tahap 4 — Validasi Lapangan & Skala Komersial
+Pasca-Inkubasi
+Uji coba 1 siklus panen penuh udang/ikan bersama petambak mitra pada skala operasional ~6 meter, kalibrasi model AI pada data lapangan, dan validasi kerja sama B2B penyerapan bahan baku POC dengan pabrik pengolah pupuk.
+Validasi Riil & Siap Komersialisasi
+
+Daftar Keputusan Terbuka (Open Questions) yang Perlu Difinalisasi Tim
+•  1. Nama Produk Final: Penentuan pengganti nama lama "NusaPond" yang merepresentasikan gabungan akuakultur udang & ikan, AI, keamanan siber, dan ekonomi sirkular limbah.
+•  2. Konfirmasi Nama Tim Final & Pembagian Peran: Persetujuan akhir seluruh anggota untuk menggunakan nama IzinMendahului serta penetapan peran spesifik masing-masing dari 6 anggota tim pada tabel identitas.
+•  3. Desain Detail Mekanisme Sirkulasi Aerator: Pemilihan spesifikasi pompa udara/batu aerator dan konfigurasi penempatan paling optimal untuk mendorong endapan kotoran ke titik tengah kolam cekung tanpa paddle wheel mahal.
+•  4. Verifikasi Perangkat Keras Smart Security Gateway: Validasi kecukupan performa Arduino Uno Q 4GB (atau penentuan opsi spesifikasi edge tambahan bila diperlukan) untuk menjalankan traffic monitoring, AI anomaly detection, AI kualitas air, dan layar 3,5–5 inci secara simultan dan stabil.
+•  5. Finalisasi Model Bisnis (TAM, SAM, SOM & Mitra Awal): Penyusunan angka final TAM–SAM–SOM, penetapan skema harga B2B/B2C, serta pemetaan awal pabrik pengolah pupuk potensial untuk penyerapan bahan baku POC.
+

@@ -1,0 +1,49 @@
+.v-limbah-stat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); }
+.v-limbah-dua { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.v-limbah-tiga { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
+.v-limbah-catatan { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+.v-limbah-tolak { margin-top: var(--sp-3); padding: 8px 10px; border-radius: var(--r-sm); background: var(--st-aerasi-bg); color: var(--st-aerasi-ink); }
+
+.v-limbah-svg { width: 100%; height: auto; display: block; }
+.v-limbah-pipa { fill: none; stroke: #9DB3B5; stroke-width: 9; stroke-linejoin: round; }
+.v-limbah-aliran { fill: none; stroke: #5FB4BB; stroke-width: 4; stroke-dasharray: 8 10; animation: vl-alir 0.8s linear infinite; }
+@keyframes vl-alir { to { stroke-dashoffset: -18; } }
+.v-limbah-tetes { fill: #7A8F5A; animation: vl-tetes 0.9s ease-in infinite; }
+@keyframes vl-tetes { from { transform: translateY(0); opacity: 1; } to { transform: translateY(60px); opacity: 0; } }
+.v-limbah-dinding { fill: none; stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; }
+.v-limbah-lumpur { fill: #5B4A32; opacity: 0.92; }
+.v-limbah-saringan { stroke: #8892A0; stroke-width: 5; stroke-dasharray: 3 2; }
+.v-limbah-poros { stroke: var(--ink-3); stroke-width: 3; }
+.v-limbah-motor { fill: var(--biru); }
+.v-limbah-baling ellipse { fill: var(--teal); opacity: 0.9; }
+.v-limbah-baling[data-aktif='true'] { animation: vl-putar 0.6s linear infinite; }
+@keyframes vl-putar { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.15); } 100% { transform: scaleX(1); } }
+.v-limbah-katup { fill: var(--st-cleaning-bg); stroke: var(--st-cleaning); stroke-width: 3; }
+.v-limbah-katup[data-buka='true'] { fill: var(--st-normal-bg); stroke: var(--st-normal); }
+.v-limbah-katup-bilah { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.v-limbah-flow { fill: var(--kartu); stroke: var(--biru); stroke-width: 2; }
+.v-limbah-teks-flow { font: 600 11px var(--font-data); fill: var(--biru-700); }
+.v-limbah-tangki { fill: var(--kartu); stroke: var(--ink-3); stroke-width: 2.5; }
+.v-limbah-float { stroke: var(--st-normal); stroke-width: 4; stroke-linecap: round; }
+.v-limbah-float[data-penuh='true'] { stroke: var(--st-aerasi); }
+.v-limbah-wadah { fill: var(--latar-2); stroke: var(--ink-3); stroke-width: 2.5; }
+.v-limbah-padat { fill: #6B5536; }
+.v-limbah-teks { font: 10.5px var(--font-isi); fill: var(--ink-3); }
+.v-limbah-teks-kuat { font: 600 12px var(--font-isi); fill: var(--ink-2); }
+.v-limbah-teks-tangki { font: 700 14px var(--font-data); fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.25); stroke-width: 2px; }
+
+.v-limbah-alur { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.v-limbah-alur li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--garis-lembut); opacity: 0.7; transition: all var(--durasi) var(--ease); }
+.v-limbah-alur li span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 var(--fs-xs) var(--font-data); background: var(--latar-2); color: var(--ink-2); }
+.v-limbah-alur li strong { display: block; font-size: var(--fs-sm); }
+.v-limbah-alur li small { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.4; }
+.v-limbah-alur li[data-aktif='true'] { opacity: 1; border-color: var(--st-limbah-garis); background: var(--st-limbah-bg); box-shadow: var(--bayang-1); }
+.v-limbah-alur li[data-aktif='true'] span { background: var(--st-limbah); color: #fff; }
+.v-limbah-siklus { display: flex; gap: 6px; align-items: center; margin-top: var(--sp-3); flex-wrap: wrap; }
+.v-limbah-siklus > span { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 700 var(--fs-sm) var(--font-data); border: 2px dashed var(--garis-kuat); color: var(--ink-3); }
+.v-limbah-siklus > span[data-isi='true'] { border-style: solid; border-color: var(--st-limbah); background: var(--st-limbah); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .v-limbah-aliran, .v-limbah-baling[data-aktif='true'], .v-limbah-tetes { animation: none; } }
+@media (max-width: 1279.98px) { .v-limbah-stat { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v-limbah-tiga { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1099.98px) { .v-limbah-dua, .v-limbah-tiga { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 719.98px) { .v-limbah-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

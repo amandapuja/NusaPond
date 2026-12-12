@@ -1,0 +1,49 @@
+.v-bisnis-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-5); align-items: center; padding: var(--sp-5) var(--sp-6); border-radius: var(--r-xl); background: var(--grad-merek); color: #fff; box-shadow: var(--bayang-2); }
+.v-bisnis-hero h2 { color: #fff; font-size: var(--fs-2xl); margin: 8px 0 4px; }
+.v-bisnis-hero h2 small { font-size: var(--fs-xs); font-weight: 500; opacity: 0.8; }
+.v-bisnis-hero p { margin: 0; opacity: 0.92; font-size: var(--fs-sm); }
+.v-bisnis-hero-angka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.v-bisnis-komp { display: grid; line-height: 1.35; }
+.v-bisnis-komp small { font-size: var(--fs-2xs); color: var(--ink-3); }
+.v-bisnis-catatan { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+.v-bisnis-pad { padding: var(--sp-3) var(--sp-4); }
+.v-bisnis-teks { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
+.v-bisnis-subjudul { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.v-bisnis-json { font-size: var(--fs-2xs); white-space: nowrap; display: block; max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
+.v-bisnis-dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
+
+.v-bisnis-lapisan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.v-bisnis-lapisan li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-radius: var(--r-md); background: linear-gradient(90deg, var(--biru-50), var(--teal-50)); border: 1px solid var(--biru-100); }
+.v-bisnis-lapisan li > span { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font: 700 var(--fs-sm) var(--font-data); background: var(--biru); color: #fff; }
+.v-bisnis-lapisan strong { font-size: var(--fs-sm); }
+.v-bisnis-lapisan small { display: block; font-size: var(--fs-xs); color: var(--biru-700); margin: 2px 0 4px; }
+.v-bisnis-lapisan p { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--ink-2); }
+.v-bisnis-otak { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.v-bisnis-otak > div { padding: 14px; border-radius: var(--r-md); background: var(--malam-800); color: var(--malam-ink); display: grid; gap: 6px; align-content: start; }
+.v-bisnis-otak > div svg { color: var(--hijau); }
+.v-bisnis-otak ul { margin: 0; padding-left: 16px; font-size: var(--fs-xs); color: var(--malam-ink-2); display: grid; gap: 2px; }
+.v-bisnis-otak > p { grid-column: 1 / -1; }
+
+.v-bisnis-bep { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--sp-6); }
+.v-bisnis-bep-input { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-content: start; }
+.v-bisnis-geser { display: grid; gap: 3px; font-size: var(--fs-xs); color: var(--ink-2); }
+.v-bisnis-geser span { display: flex; justify-content: space-between; gap: 8px; }
+.v-bisnis-geser b { font-family: var(--font-data); color: var(--ink); white-space: nowrap; }
+.v-bisnis-geser input { width: 100%; accent-color: var(--hijau-600); }
+.v-bisnis-geser small { color: var(--teal-700); font-size: var(--fs-2xs); }
+.v-bisnis-bep-hasil { display: grid; gap: var(--sp-3); align-content: start; }
+
+.v-bisnis-proposisi, .v-bisnis-persona { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--sp-4); }
+.v-bisnis-roadmap { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.v-bisnis-roadmap li { padding-left: 14px; border-left: 3px solid var(--hijau-300); }
+.v-bisnis-roadmap strong { font-size: var(--fs-sm); display: block; }
+.v-bisnis-roadmap small { font-size: var(--fs-2xs); color: var(--teal-700); }
+.v-bisnis-roadmap p { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; }
+.v-bisnis-tim { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.v-bisnis-tim li { display: grid; padding: 8px 12px; border-radius: var(--r-sm); background: var(--latar-2); }
+.v-bisnis-tim small { color: var(--ink-3); font-size: var(--fs-xs); }
+
+@media (max-width: 1099.98px) {
+  .v-bisnis-hero, .v-bisnis-bep, .v-bisnis-dua, .v-bisnis-otak { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 719.98px) { .v-bisnis-bep-input, .v-bisnis-hero-angka { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,30 @@
+{
+  "name": "akuakultur-cerdas-twin",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web Digital Twin & simulator Sistem Akuakultur Cerdas (KLIKSTART 4.0): Edge AIoT, Safety Interlock pakan prediktif, Smart Security Gateway, AI prakiraan cuaca, dan unit pemisah limbah anti-mampet.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "uji": "node ml/uji_skenario.mjs",
+    "dataset:nh3": "node ml/buat_dataset_nh3.mjs",
+    "latih:nh3": "node ml/latih_gbdt_nh3.mjs",
+    "latih:anomali": "node ml/latih_anomali.mjs",
+    "latih:cuaca": "node ml/latih_cuaca.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "2.15.4",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "vite": "6.4.6",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

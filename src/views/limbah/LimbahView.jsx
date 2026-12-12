@@ -41,65 +41,145 @@ function Penampang({ L }) {
   const mengalir = L.debit.lpmAktual > 0.05;
   const poc = Math.min(1, L.tangkiPoc.isiL / L.tangkiPoc.kapasitasL);
   const padat = Math.min(1, L.pupukPadat.wadahKg / 40);
-  // corong: atas y=40 (lebar 80..280), saringan y=190, leher 165..195
-  const yCair = 190 - 150 * isi;
-  const lebarDi = (y) => { const f = (y - 40) / 150; return { kiri: 80 + 85 * f, kanan: 280 - 85 * f }; };
+  // Corong: atas y=54 (x=68..252), leher saringan y=198 (x=145..175), bawah leher y=216
+  const yCair = 198 - 144 * isi;
+  const lebarDi = (y) => { const f = (y - 54) / 144; return { kiri: 68 + 77 * f, kanan: 252 - 77 * f }; };
   const ca = lebarDi(yCair);
   const tinggiLumpur = 6 + 34 * keranjang;
-  const lu = lebarDi(190 - tinggiLumpur);
+  const lu = lebarDi(198 - tinggiLumpur);
+  const yFloat = 112 + 114 * (1 - LIMBAH.FLOAT_PENUH_FRAKSI);
   return (
-    <svg viewBox="0 0 560 330" className="v-limbah-svg" role="img" aria-label={`Penampang unit corong: isi ${angka(c.isiPersen, 0)}%, keranjang ${angka(c.keranjangPersen, 0)}%, katup ${katup > 0.5 ? 'terbuka' : 'tertutup'}, debit ${angka(L.debit.lpm, 1)} L/mnt`}>
+    <svg
+      viewBox="0 0 620 374"
+      className="v-limbah-svg"
+      role="img"
+      aria-label={`Penampang unit corong: isi ${angka(c.isiPersen, 0)}%, keranjang ${angka(c.keranjangPersen, 0)}%, katup ${katup > 0.5 ? 'terbuka' : 'tertutup'}, debit ${angka(L.debit.lpm, 1)} L/mnt`}
+    >
       <defs>
-        <linearGradient id="vl-cair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5FB4BB" /><stop offset="1" stopColor="#7A8F5A" /></linearGradient>
-        <linearGradient id="vl-poc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9CBF5B" /><stop offset="1" stopColor="#5E7F2A" /></linearGradient>
+        <linearGradient id="vl-cair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#21979F" stopOpacity="0.88" />
+          <stop offset="1" stopColor="#5B7E42" stopOpacity="0.92" />
+        </linearGradient>
+        <linearGradient id="vl-poc" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#9CBF5B" />
+          <stop offset="1" stopColor="#5E7F2A" />
+        </linearGradient>
+        <linearGradient id="vl-lumpur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7C623D" />
+          <stop offset="1" stopColor="#4F3D24" />
+        </linearGradient>
+        <linearGradient id="vl-motor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#0E75BB" />
+          <stop offset="1" stopColor="#00969B" />
+        </linearGradient>
       </defs>
-      {/* pipa masuk dari bottom drain kolam */}
-      <path d="M 0 30 H 120 V 46" className="v-limbah-pipa" />
-      <text x="6" y="22" className="v-limbah-teks">dari bottom drain kolam</text>
-      {L.state === 'PENGENDAPAN' && L.timer < 120 && <circle cx="120" cy="40" r="4" className="v-limbah-tetes" />}
-      {/* cairan di corong */}
-      {isi > 0.005 && <polygon points={`${ca.kiri},${yCair} ${ca.kanan},${yCair} 195,190 165,190`} fill="url(#vl-cair)" opacity="0.85" />}
-      {/* endapan di atas saringan */}
-      {keranjang > 0.01 && <polygon points={`${lu.kiri},${190 - tinggiLumpur} ${lu.kanan},${190 - tinggiLumpur} 195,190 165,190`} className="v-limbah-lumpur" />}
-      {/* dinding corong */}
-      <path d="M 80 40 L 165 190 V 210 M 280 40 L 195 190 V 210" className="v-limbah-dinding" />
-      {/* saringan / keranjang */}
-      <line x1="150" y1="190" x2="210" y2="190" className="v-limbah-saringan" />
-      <text x="214" y="186" className="v-limbah-teks">saringan stainless · keranjang {angka(c.keranjangPersen, 0)}%</text>
-      {/* pengaduk */}
-      <line x1="180" y1="10" x2="180" y2="170" className="v-limbah-poros" />
-      <rect x="168" y="2" width="24" height="14" rx="3" className="v-limbah-motor" />
-      <g className="v-limbah-baling" data-aktif={L.pengaduk.aktif ? 'true' : 'false'} style={{ transformOrigin: '180px 170px' }}>
-        <ellipse cx="180" cy="170" rx="24" ry="5" />
+
+      {/* Pipa masuk dari bottom drain kolam + flensa */}
+      <path d="M 10 38 H 104 V 56" className="v-limbah-pipa" />
+      <rect x="96" y="52" width="16" height="5" rx="2" className="v-limbah-flensa" />
+      <text x="12" y="26" className="v-limbah-teks">dari bottom drain kolam</text>
+      {L.state === 'PENGENDAPAN' && L.timer < 120 && <circle cx="104" cy="60" r="4" className="v-limbah-tetes" />}
+
+      {/* Rangka penopang corong */}
+      <path d="M 78 134 V 248 M 242 134 V 248 M 78 214 H 142 M 178 214 H 242" className="v-limbah-rangka" />
+
+      {/* Cairan & endapan di corong */}
+      {isi > 0.005 && (
+        <polygon points={`${ca.kiri},${yCair} ${ca.kanan},${yCair} 175,198 145,198`} fill="url(#vl-cair)" className="v-limbah-transisi" />
+      )}
+      {keranjang > 0.01 && (
+        <polygon points={`${lu.kiri},${198 - tinggiLumpur} ${lu.kanan},${198 - tinggiLumpur} 175,198 145,198`} fill="url(#vl-lumpur)" className="v-limbah-transisi" />
+      )}
+
+      {/* Dinding corong + bibir flensa atas */}
+      <path d="M 62 54 H 74 M 246 54 H 258" className="v-limbah-flensa-garis" />
+      <path d="M 68 54 L 145 198 V 218 M 252 54 L 175 198 V 218" className="v-limbah-dinding" />
+
+      {/* Removable Filter Basket (saringan stainless + pegangan angkat) */}
+      <path d="M 134 190 V 198 H 186 V 190" className="v-limbah-pegangan" />
+      <line x1="138" y1="198" x2="182" y2="198" className="v-limbah-saringan" />
+      <line x1="186" y1="198" x2="210" y2="184" className="v-limbah-panah" />
+      <text x="214" y="180" className="v-limbah-teks-kuat-kecil">Saringan stainless</text>
+      <text x="214" y="194" className="v-limbah-teks">keranjang {angka(c.keranjangPersen, 0)}%</text>
+
+      {/* Motor DC Pengaduk (Stirrer) + Kopling + Baling-baling */}
+      <rect x="138" y="28" width="44" height="5" rx="2" className="v-limbah-flensa" />
+      <rect x="145" y="10" width="30" height="18" rx="4" fill="url(#vl-motor)" />
+      <rect x="155" y="28" width="10" height="8" rx="2" className="v-limbah-flensa" />
+      <line x1="160" y1="36" x2="160" y2="178" className="v-limbah-poros" />
+      <g className="v-limbah-baling" data-aktif={L.pengaduk.aktif ? 'true' : 'false'} style={{ transformOrigin: '160px 178px' }}>
+        <rect x="134" y="174" width="52" height="7" rx="3.5" />
+        <circle cx="160" cy="177.5" r="4.5" className="v-limbah-poros-hub" />
       </g>
-      <text x="198" y="12" className="v-limbah-teks">stirrer {L.pengaduk.aktif ? `${angka(L.pengaduk.rpm, 0)} rpm` : 'diam'}</text>
-      {/* katup bawah */}
-      <g transform="translate(180 222)">
-        <circle r="11" className="v-limbah-katup" data-buka={katup > 0.5 ? 'true' : 'false'} />
-        <line x1={-8 * Math.cos(katup * Math.PI / 2)} y1={-8 * Math.sin(katup * Math.PI / 2)} x2={8 * Math.cos(katup * Math.PI / 2)} y2={8 * Math.sin(katup * Math.PI / 2)} className="v-limbah-katup-bilah" />
+      <circle cx="170" cy="19" r="2.6" className="v-limbah-led" data-on={L.pengaduk.aktif ? 'true' : 'false'} />
+      <text x="183" y="18" className="v-limbah-teks-kuat-kecil">Motor Stirrer 12V</text>
+      <text x="183" y="31" className="v-limbah-teks">{L.pengaduk.aktif ? `aktif · ${angka(L.pengaduk.rpm, 0)} rpm` : 'siaga (diam)'}</text>
+
+      {/* Motorized Ball Valve 12V (katup bermotor bawah) */}
+      <g transform="translate(160 232)">
+        <rect x="-26" y="-8" width="14" height="16" rx="3" className="v-limbah-aktuator" />
+        <circle r="12" className="v-limbah-katup" data-buka={katup > 0.5 ? 'true' : 'false'} />
+        <line
+          x1={-8.5 * Math.cos((katup * Math.PI) / 2)}
+          y1={-8.5 * Math.sin((katup * Math.PI) / 2)}
+          x2={8.5 * Math.cos((katup * Math.PI) / 2)}
+          y2={8.5 * Math.sin((katup * Math.PI) / 2)}
+          className="v-limbah-katup-bilah"
+        />
       </g>
-      <text x="198" y="226" className="v-limbah-teks">ball valve {katup > 0.95 ? 'BUKA' : katup < 0.05 ? 'TUTUP' : 'bergerak'}</text>
-      {/* jalur keluaran + waterflow */}
-      <path d="M 180 233 V 262 H 400 V 228" className="v-limbah-pipa" />
-      {mengalir && <path d="M 180 233 V 262 H 400 V 228" className="v-limbah-aliran" />}
-      <g transform="translate(290 262)">
-        <rect x="-26" y="-13" width="52" height="26" rx="6" className="v-limbah-flow" />
-        <text y="4" textAnchor="middle" className="v-limbah-teks-flow">{angka(L.debit.lpm, 1)} L/m</text>
+      <text x="180" y="229" className="v-limbah-teks-kuat-kecil">Motorized Ball Valve</text>
+      <text x="180" y="242" className="v-limbah-teks">{katup > 0.95 ? 'BUKA penuh' : katup < 0.05 ? 'TUTUP rapat' : 'bergerak…'}</text>
+
+      {/* Jalur keluaran ke Tangki POC + Sensor Waterflow Hall YF-S201 */}
+      <path d="M 160 245 V 280 H 410 V 230" className="v-limbah-pipa" />
+      {mengalir && <path d="M 160 245 V 280 H 410 V 230" className="v-limbah-aliran" />}
+      <g transform="translate(286 280)">
+        <rect x="-38" y="-15" width="76" height="30" rx="7" className="v-limbah-flow" data-alir={mengalir ? 'true' : 'false'} />
+        <circle cx="-27" cy="0" r="3" className="v-limbah-led" data-on={mengalir ? 'true' : 'false'} />
+        <text x="5" y="4" textAnchor="middle" className="v-limbah-teks-flow">{angka(L.debit.lpm, 1)} L/m</text>
       </g>
-      <text x="262" y="292" className="v-limbah-teks">waterflow YF-S201 · {angka(L.debit.frekuensiHz, 1)} Hz</text>
-      {/* tangki POC */}
-      <rect x="360" y="110" width="80" height="118" rx="8" className="v-limbah-tangki" />
-      <rect x="363" y={113 + 112 * (1 - poc)} width="74" height={112 * poc} rx="5" fill="url(#vl-poc)" />
-      <line x1="440" y1={113 + 112 * (1 - LIMBAH.FLOAT_PENUH_FRAKSI)} x2="452" y2={113 + 112 * (1 - LIMBAH.FLOAT_PENUH_FRAKSI)} className="v-limbah-float" data-penuh={L.tangkiPoc.floatPenuh ? 'true' : 'false'} />
-      <text x="400" y="100" textAnchor="middle" className="v-limbah-teks-kuat">Tangki POC</text>
-      <text x="400" y="176" textAnchor="middle" className="v-limbah-teks-tangki">{angka(L.tangkiPoc.isiL, 0)} L</text>
-      <text x="456" y={117 + 112 * (1 - LIMBAH.FLOAT_PENUH_FRAKSI)} className="v-limbah-teks">float {L.tangkiPoc.floatPenuh ? 'PENUH' : 'ok'}</text>
-      {/* wadah pupuk padat */}
-      <path d="M 470 250 h 80 l -8 60 h -64 z" className="v-limbah-wadah" />
-      <rect x="480" y={308 - 54 * padat} width="62" height={54 * padat} className="v-limbah-padat" />
-      <text x="510" y="242" textAnchor="middle" className="v-limbah-teks-kuat">Pupuk padat</text>
-      <text x="510" y="326" textAnchor="middle" className="v-limbah-teks">{angka(L.pupukPadat.wadahKg, 1)} kg</text>
-      <text x="20" y="320" className="v-limbah-teks">Isi corong {angka(c.isiL, 0)} / {angka(c.kapasitasL, 0)} L · padatan tertahan {angka(c.padatanTotalKg, 2)} kg · sumbatan {angka(100 * c.sumbatan, 0)}%</text>
+      <text x="286" y="311" textAnchor="middle" className="v-limbah-teks">Sensor Waterflow YF-S201 · {angka(L.debit.frekuensiHz, 1)} Hz</text>
+
+      {/* Tangki POC (IBC/Drum) + Skala Level + Float Switch */}
+      <rect x="366" y="106" width="88" height="124" rx="10" className="v-limbah-tangki" />
+      <rect x="394" y="98" width="32" height="8" rx="3" className="v-limbah-flensa" />
+      <rect
+        x="370"
+        y={110 + 116 * (1 - poc)}
+        width="80"
+        height={Math.max(0, 116 * poc)}
+        rx="6"
+        fill="url(#vl-poc)"
+        className="v-limbah-transisi"
+      />
+      {[0.25, 0.5, 0.75].map((f) => (
+        <line key={f} x1="370" y1={110 + 116 * (1 - f)} x2="379" y2={110 + 116 * (1 - f)} className="v-limbah-skala" />
+      ))}
+      <line x1="454" y1={yFloat} x2="472" y2={yFloat} className="v-limbah-float" data-penuh={L.tangkiPoc.floatPenuh ? 'true' : 'false'} />
+      <circle cx="475" cy={yFloat} r="4.5" className="v-limbah-float-bola" data-penuh={L.tangkiPoc.floatPenuh ? 'true' : 'false'} />
+      <text x="410" y="88" textAnchor="middle" className="v-limbah-teks-kuat">Tangki POC</text>
+      <text x="410" y="174" textAnchor="middle" className="v-limbah-teks-tangki">{angka(L.tangkiPoc.isiL, 0)} L</text>
+      <text x="485" y={yFloat - 2} className="v-limbah-teks-kuat-kecil">Float Switch</text>
+      <text x="485" y={yFloat + 11} className="v-limbah-teks">{L.tangkiPoc.floatPenuh ? 'status PENUH' : 'status aman'}</text>
+
+      {/* Wadah Pupuk Padat (dengan margin bawah lega) */}
+      <path d="M 498 250 h 88 l -9 64 h -70 z" className="v-limbah-wadah" />
+      <rect
+        x="509"
+        y={311 - 56 * padat}
+        width="66"
+        height={Math.max(0, 56 * padat)}
+        rx="2"
+        className="v-limbah-padat v-limbah-transisi"
+      />
+      <text x="542" y="240" textAnchor="middle" className="v-limbah-teks-kuat">Pupuk padat</text>
+      <text x="542" y="332" textAnchor="middle" className="v-limbah-teks-kuat-kecil">{angka(L.pupukPadat.wadahKg, 1)} kg</text>
+
+      {/* Ringkasan bawah rapi di dalam viewBox */}
+      <rect x="12" y="344" width="596" height="24" rx="7" className="v-limbah-kaki-bg" />
+      <text x="24" y="360" className="v-limbah-teks">
+        Corong {angka(c.isiL, 0)} / {angka(c.kapasitasL, 0)} L · Padatan tertahan {angka(c.padatanTotalKg, 2)} kg · Sumbatan {angka(100 * c.sumbatan, 0)}%
+      </text>
     </svg>
   );
 }

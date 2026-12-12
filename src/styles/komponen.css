@@ -70,6 +70,10 @@
   from { opacity: 0; transform: translateY(10px) scale(0.985); }
   to { opacity: 1; transform: none; }
 }
+@keyframes halaman-masuk {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes putar {
   to { transform: rotate(360deg); }
 }
@@ -80,6 +84,7 @@
   gap: var(--sp-5);
   align-content: start;
   min-width: 0;
+  animation: halaman-masuk 240ms var(--ease) both;
 }
 .tumpuk { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
 .tumpuk.rapat { gap: var(--sp-2); }
@@ -125,7 +130,9 @@
   border-radius: var(--r-lg);
   box-shadow: var(--bayang-1);
   padding: 18px 20px;
+  transition: border-color var(--durasi) var(--ease), box-shadow var(--durasi) var(--ease), transform var(--durasi) var(--ease);
 }
+.kartu:hover { border-color: color-mix(in srgb, var(--teal) 24%, var(--garis)); box-shadow: var(--bayang-2); }
 .kartu.padat { padding: 14px 16px; }
 .kartu.datar { box-shadow: none; }
 .kartu.sisip { background: var(--kartu-2); box-shadow: none; }
@@ -347,7 +354,8 @@ button.chip[data-nada]:hover, a.chip[data-nada]:hover { border-color: var(--n); 
     color var(--durasi-cepat) var(--ease), box-shadow var(--durasi) var(--ease), transform var(--durasi-cepat) var(--ease), filter var(--durasi-cepat) var(--ease);
 }
 .tombol > .ikon { width: 17px; height: 17px; }
-.tombol:active:not(:disabled) { transform: translateY(1px); }
+.tombol:hover:not(:disabled) { transform: translateY(-1px); }
+.tombol:active:not(:disabled) { transform: translateY(0.5px); }
 .tombol:disabled, .tombol[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
 
 .tombol.utama {
@@ -522,7 +530,9 @@ button.chip[data-nada]:hover, a.chip[data-nada]:hover { border-color: var(--n); 
   border: 1px solid var(--garis-lembut);
   background: var(--kartu);
   box-shadow: var(--bayang-1);
+  transition: border-color var(--durasi) var(--ease), box-shadow var(--durasi) var(--ease), transform var(--durasi) var(--ease);
 }
+.stat:hover { border-color: color-mix(in srgb, var(--teal) 26%, var(--garis)); box-shadow: var(--bayang-2); transform: translateY(-1px); }
 .stat[data-nada]:not([data-nada='netral'])::before {
   content: '';
   position: absolute;
@@ -737,7 +747,7 @@ textarea.input { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
 .grafik-kunci { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: currentColor; flex: 0 0 auto; }
 .grafik-legenda-nilai { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
 .grafik-aksi { margin-left: auto; display: flex; gap: 4px; }
-.grafik-plot { position: relative; width: 100%; }
+.grafik-plot { position: relative; width: 100%; overflow: hidden; }
 .grafik-kosong {
   display: grid;
   place-items: center;
@@ -750,7 +760,7 @@ textarea.input { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
 }
 .grafik .recharts-cartesian-axis-tick-value { font: 500 11px var(--font-isi); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .grafik .recharts-reference-line-label, .grafik .recharts-reference-area-label { font: 600 10.5px var(--font-isi); fill: var(--ink-2); }
-.grafik .recharts-surface { overflow: visible; }
+.grafik .recharts-surface { overflow: hidden; }
 .grafik-tooltip {
   min-width: 150px;
   padding: 8px 10px;

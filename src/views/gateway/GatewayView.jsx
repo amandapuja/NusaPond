@@ -118,7 +118,7 @@ export default function GatewayView({ sim, aksi, idKolam }) {
         <StatTile label="MPU (Debian Linux)" nilai={gw.mpu.status} nada={gw.mpu.status === 'OK' ? 'normal' : 'cleaning'} ikon="server" sub={`reboot ${gw.mpu.reboot}×`} />
         <StatTile label="STM32 (real-time)" nilai={gw.stm32.status} nada="normal" ikon="chip" sub={gw.stm32.kunciDipegang.length ? `memegang kunci K${gw.stm32.kunciDipegang.join(', K')}` : 'tidak memegang kunci'} />
         <StatTile label="Internet" nilai={online ? 'Online' : 'Offline'} nada={online ? 'normal' : 'aerasi'} ikon={online ? 'wifi' : 'wifi-mati'} sub={online ? `${angka(gw.internet.mbpsWan, 1)} Mbps · ${angka(gw.internet.latensiMs, 0)} ms` : `offline ${durasi(kpi.detikOffline, { ringkas: true })}`} />
-        <StatTile label="Antrean cloud" nilai={gw.cloud.antrean} ikon="cloud" sub={`${gw.cloud.status} · ${gw.cloud.platform}`} nada={gw.cloud.antrean ? 'limbah' : undefined} />
+        <StatTile label="Antrean mirror web" nilai={gw.cloud.antrean} ikon="cloud" sub={`${gw.cloud.status} · gratis Rp0 (opsional)`} nada={gw.cloud.antrean ? 'limbah' : undefined} />
         <StatTile label="Fungsi saat offline" nilai={kpi.fungsiOfflinePersen} des={0} satuan="%" sub="evaluasi AI & interlock lokal" nada="normal" ikon="perisai-cek" />
       </div>
 
@@ -142,12 +142,12 @@ export default function GatewayView({ sim, aksi, idKolam }) {
               <i />
               <span><Ikon nama="gateway" ukuran={16} /> Gateway (MQTT lokal + SQLite)</span>
               <i data-putus={online ? undefined : 'true'} />
-              <span><Ikon nama={online ? 'cloud' : 'cloud-mati'} ukuran={16} /> {gw.cloud.platform} Digital Twin</span>
+              <span><Ikon nama={online ? 'cloud' : 'cloud-mati'} ukuran={16} /> Web Twin Gratis ({gw.cloud.platform} · Rp0)</span>
             </div>
             <div className="grid-3">
-              <StatTile kecil label="Terkirim ke cloud" nilai={gw.cloud.terkirim} />
+              <StatTile kecil label="Tersinkron web" nilai={gw.cloud.terkirim} />
               <StatTile kecil label="Sinkron terakhir" nilai={jamMenit(gw.cloud.terakhirSinkronT)} />
-              <StatTile kecil label="Biaya cloud" nilai={`Rp${angka(kpi.biayaCloudRp ?? 0, 0)}`} sub="inferensi lokal, tanpa API AI berbayar" />
+              <StatTile kecil label="Biaya langganan" nilai={`Rp${angka(kpi.biayaCloudRp ?? 0, 0)}/bln`} sub="100% proses lokal di UNO Q 4GB" />
             </div>
           </div>
         </Kartu>

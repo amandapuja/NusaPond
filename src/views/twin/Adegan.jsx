@@ -16,6 +16,12 @@ import { PALET, RAMP, STATUS } from '../../ui/warna.js';
 import { INFO_STATE } from '../../sim/konstanta.js';
 
 const AIR_DASAR = new THREE.Color(PALET.teal);
+const WARNA_KERUH = new THREE.Color('#7C8A38');
+const WARNA_LANGIT_MALAM = new THREE.Color('#163442');
+const WARNA_LANGIT_SIANG = new THREE.Color('#C8E8EC');
+const WARNA_LANGIT_AWAN = new THREE.Color('#8BA0A8');
+const WARNA_SARINGAN_BERSIH = new THREE.Color('#B0BEC5');
+const WARNA_SARINGAN_KOTOR = new THREE.Color('#5B4A32');
 const WARNA_STATE = {
   NORMAL: null,
   AERATION_ALERT: STATUS.aerasi.solid,
@@ -23,6 +29,9 @@ const WARNA_STATE = {
   PH_RECOVERY: STATUS.ph.solid,
   SECURITY_ISOLATION: STATUS.keamanan.solid,
 };
+const WARNA_STATE_OBJ = Object.fromEntries(
+  Object.entries(WARNA_STATE).map(([k, v]) => [k, v ? new THREE.Color(v) : null]),
+);
 const WARNA_CINCIN = {
   NORMAL: STATUS.normal.solid,
   AERATION_ALERT: STATUS.aerasi.solid,
@@ -184,13 +193,13 @@ function radiusKolam(k) {
   return Math.sqrt((sisi * sisi) / Math.PI);
 }
 
-function warnaAir(k) {
-  const c = AIR_DASAR.clone();
+function warnaAir(k, out = new THREE.Color()) {
+  out.copy(AIR_DASAR);
   const keruh = Math.min(1, (k.air.lumpurKg || 0) / 35 + (k.nh3 || 0) * 4);
-  c.lerp(new THREE.Color('#7C8A38'), 0.42 * keruh);
-  const s = WARNA_STATE[k.fsm.state];
-  if (s) c.lerp(new THREE.Color(s), 0.44);
-  return c;
+  out.lerp(WARNA_KERUH, 0.42 * keruh);
+  const s = WARNA_STATE_OBJ[k.fsm.state];
+  if (s) out.lerp(s, 0.44);
+  return out;
 }
 
 // ---------- Kamera Fly-To Halus ----------
@@ -395,12 +404,52 @@ function Gelembung({ k, r, tinggiAir }) {
 
   return (
     <group>
-      {/* 3 Batu Aerator di dasar kolam cekung */}
-      {data.sumber.map(([sx, sz], i) => (
-        <mesh key={i} position={[sx, 0.1, sz]}>
-          <cylinderGeometry args={[0.14, 0.16, 0.07, 16]} />
-          <meshStandardMaterial color={PALET.toska} roughness={0.6} />
+      {/* Pompa Udara / Air Blower di tepi kolam + selang manifold */}
+      <group position={[-(r + 0.42), 0, -0.35]}>
+        <RoundedBox args={[0.42, 0.06, 0.34]} radius={0.015} position-y={0.03}>
+          <meshStandardMaterial color="#78909c" roughness={0.85} />
+        </RoundedBox>
+        <RoundedBox args={[0.34, 0.22, 0.24]} radius={0.03} position-y={0.17} castShadow>
+          <meshStandardMaterial color="#1E3A47" metalness={0.45} roughness={0.4} />
+        </RoundedBox>
+        {[-0.1, -0.04, 0.02, 0.08].map((fx) => (
+          <mesh key={fx} position={[fx, 0.285, 0]}>
+            <boxGeometry args={[0.02, 0.02, 0.22]} />
+            <meshStandardMaterial color="#546e7a" metalness={0.6} roughness={0.35} />
+          </mesh>
+        ))}
+        {/* LED status aerator */}
+        <mesh position={[0.175, 0.21, 0]}>
+          <sphereGeometry args={[0.028, 10, 10]} />
+          <meshStandardMaterial
+            color={(k.akt.aeratorAktual || k.akt.aerator) === 'MATI' ? STATUS.cleaning.solid : (k.akt.aeratorAktual || k.akt.aerator) === 'MAKS' ? STATUS.aerasi.solid : PALET.hijau}
+            emissive={(k.akt.aeratorAktual || k.akt.aerator) === 'MATI' ? STATUS.cleaning.solid : (k.akt.aeratorAktual || k.akt.aerator) === 'MAKS' ? STATUS.aerasi.solid : PALET.hijau}
+            emissiveIntensity={(k.akt.aeratorAktual || k.akt.aerator) === 'MATI' ? 0.4 : (k.akt.aeratorAktual || k.akt.aerator) === 'MAKS' ? 1.5 : 0.85}
+          />
         </mesh>
+        {/* Pipa manifold naik ke bibir kolam */}
+        <mesh position={[0.18, 0.72, 0]}>
+          <cylinderGeometry args={[0.022, 0.022, 1.05, 8]} />
+          <meshStandardMaterial color={PALET.teal} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.38, 1.24, 0]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.022, 0.022, 0.42, 8]} />
+          <meshStandardMaterial color={PALET.teal} roughness={0.35} />
+        </mesh>
+      </group>
+
+      {/* 3 Batu Aerator berpori di dasar kolam cekung */}
+      {data.sumber.map(([sx, sz], i) => (
+        <group key={i} position={[sx, 0.1, sz]}>
+          <mesh>
+            <cylinderGeometry args={[0.15, 0.17, 0.065, 20]} />
+            <meshStandardMaterial color={PALET.toska} roughness={0.55} />
+          </mesh>
+          <mesh position-y={0.04}>
+            <cylinderGeometry args={[0.04, 0.04, 0.035, 10]} />
+            <meshStandardMaterial color="#cfd8dc" metalness={0.5} roughness={0.3} />
+          </mesh>
+        </group>
       ))}
       <points ref={ref}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[data.pos, 3]} /></bufferGeometry>
@@ -444,9 +493,10 @@ function Arus({ k, r, y }) {
   );
 }
 
-// ---------- Auto-Feeder + Pelet Jatuh + Gembok Safety Interlock Bergetar ----------
+// ---------- Auto-Feeder Detail (Hopper + Servo MG996R + Cakram + Gembok 3D) ----------
 function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
   const peletRef = useRef();
+  const cakramRef = useRef();
   const gembokRef = useRef();
   const kilatRef = useRef();
   const tolakTerakhir = useRef(k.stat?.tolakManual || 0);
@@ -460,12 +510,16 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
+    const d = Math.min(0.05, dt);
     const g = peletRef.current;
+    if (cakramRef.current && k.akt.servo) {
+      cakramRef.current.rotation.y += d * 14;
+    }
     if (g) {
       g.visible = Boolean(k.akt.servo);
       if (g.visible) {
         for (let i = 0; i < N; i++) {
-          data.f[i] = (data.f[i] + dt * 1.45) % 1;
+          data.f[i] = (data.f[i] + d * 1.45) % 1;
           const f = data.f[i];
           data.pos[i * 3] = pFeeder[0] * (1 - f * 0.58) + Math.sin(i * 1.7) * 0.34 * f;
           data.pos[i * 3 + 1] = (pFeeder[1] - 0.25) - f * (pFeeder[1] - 0.25 - tinggiAir);
@@ -486,10 +540,10 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
 
     if (gembokRef.current) {
       const target = terkunci ? 1 : 0;
-      const sk = THREE.MathUtils.lerp(gembokRef.current.scale.x, target, Math.min(1, dt * 8));
+      const sk = THREE.MathUtils.damp(gembokRef.current.scale.x, target, 9, d);
       gembokRef.current.scale.setScalar(Math.max(0.0001, sk));
       gembokRef.current.visible = sk > 0.02;
-      gembokRef.current.position.set(pFeeder[0] + getar, pFeeder[1] + 0.68 + Math.sin(t * 2.6) * 0.05, pFeeder[2]);
+      gembokRef.current.position.set(pFeeder[0] + getar, pFeeder[1] + 0.72 + Math.sin(t * 2.6) * 0.045, pFeeder[2]);
       gembokRef.current.rotation.y = Math.sin(t * 1.1) * 0.45 + getar * 5;
     }
     if (kilatRef.current) {
@@ -501,50 +555,106 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
 
   return (
     <group>
-      <mesh position={[pFeeder[0] * 1.08, (pFeeder[1] - 0.2) / 2, pFeeder[2] * 1.08]}>
-        <cylinderGeometry args={[0.045, 0.045, pFeeder[1] - 0.2, 8]} />
-        <meshStandardMaterial color="#90a4ae" />
+      {/* Tiang penopang galvanis + pelat dasar */}
+      <mesh position={[pFeeder[0] * 1.09, (pFeeder[1] - 0.14) / 2, pFeeder[2] * 1.09]}>
+        <cylinderGeometry args={[0.042, 0.048, pFeeder[1] - 0.14, 12]} />
+        <meshStandardMaterial color="#90a4ae" metalness={0.65} roughness={0.3} />
       </mesh>
-      <mesh position={pFeeder} castShadow>
-        <cylinderGeometry args={[0.3, 0.11, 0.48, 18]} />
-        <meshStandardMaterial color={k.akt.servo ? PALET.hijau : '#eceff1'} metalness={0.3} roughness={0.35} />
+      <mesh position={[pFeeder[0] * 1.09, 0.03, pFeeder[2] * 1.09]}>
+        <cylinderGeometry args={[0.14, 0.15, 0.06, 16]} />
+        <meshStandardMaterial color="#607d8b" metalness={0.6} roughness={0.4} />
       </mesh>
+      {/* Lengan penyangga hopper */}
+      <mesh position={[pFeeder[0] * 1.04, pFeeder[1] - 0.06, pFeeder[2] * 1.04]} rotation-y={-Math.PI / 4}>
+        <boxGeometry args={[0.38, 0.045, 0.055]} />
+        <meshStandardMaterial color="#78909c" metalness={0.6} roughness={0.35} />
+      </mesh>
+      {/* Unit Hopper Auto-Feeder + tutup + pakan di dalam + Servo MG996R */}
+      <group position={pFeeder}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.31, 0.11, 0.46, 28]} />
+          <meshStandardMaterial color={k.akt.servo ? PALET.hijau : '#eef3f4'} metalness={0.25} roughness={0.32} />
+        </mesh>
+        {/* Tutup hopper hijau */}
+        <mesh position-y={0.25}>
+          <cylinderGeometry args={[0.33, 0.33, 0.055, 28]} />
+          <meshStandardMaterial color={PALET.hijau} roughness={0.38} />
+        </mesh>
+        <mesh position-y={0.295}>
+          <cylinderGeometry args={[0.06, 0.06, 0.04, 16]} />
+          <meshStandardMaterial color="#263238" roughness={0.4} />
+        </mesh>
+        {/* Cincin status LED */}
+        <mesh position-y={0.14} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[0.275, 0.014, 8, 28]} />
+          <meshStandardMaterial
+            color={terkunci ? STATUS.cleaning.solid : k.akt.servo ? PALET.hijau : PALET.teal}
+            emissive={terkunci ? STATUS.cleaning.solid : k.akt.servo ? PALET.hijau : PALET.teal}
+            emissiveIntensity={terkunci || k.akt.servo ? 0.9 : 0.25}
+          />
+        </mesh>
+        {/* Servo MG996R + corong & cakram pelontar */}
+        <RoundedBox args={[0.14, 0.14, 0.1]} radius={0.02} position={[0.15, -0.2, 0]}>
+          <meshStandardMaterial color={PALET.biru} metalness={0.35} roughness={0.35} />
+        </RoundedBox>
+        <mesh ref={cakramRef} position-y={-0.27}>
+          <cylinderGeometry args={[0.13, 0.13, 0.03, 18]} />
+          <meshStandardMaterial color="#37474f" metalness={0.7} roughness={0.25} />
+        </mesh>
+      </group>
       {/* Pelet pakan */}
       <points ref={peletRef}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[data.pos, 3]} /></bufferGeometry>
         <pointsMaterial size={0.11} color="#B47330" />
       </points>
       {/* Gembok 3D Safety Interlock */}
-      <group ref={gembokRef} position={[pFeeder[0], pFeeder[1] + 0.68, pFeeder[2]]} visible={false}>
+      <group ref={gembokRef} position={[pFeeder[0], pFeeder[1] + 0.72, pFeeder[2]]} visible={false}>
         <RoundedBox args={[0.34, 0.28, 0.14]} radius={0.04} position-y={-0.06}>
           <meshStandardMaterial color={STATUS.cleaning.solid} emissive={STATUS.cleaning.ink} emissiveIntensity={0.65} />
         </RoundedBox>
         <mesh position-y={0.09}>
-          <torusGeometry args={[0.11, 0.028, 10, 24, Math.PI]} />
+          <torusGeometry args={[0.11, 0.028, 12, 28, Math.PI]} />
           <meshStandardMaterial color="#e2e8f0" metalness={0.8} roughness={0.25} />
         </mesh>
       </group>
       <mesh ref={kilatRef} position={[pFeeder[0], pFeeder[1] + 0.2, pFeeder[2]]} rotation-x={Math.PI / 2} visible={false}>
-        <torusGeometry args={[0.45, 0.025, 8, 32]} />
+        <torusGeometry args={[0.45, 0.025, 10, 36]} />
         <meshBasicMaterial color={STATUS.cleaning.solid} transparent opacity={0.8} />
       </mesh>
     </group>
   );
 }
 
-// ---------- Stasiun Dosing pH-Up / pH-Down + Tetesan Animasi ----------
+// ---------- Stasiun Dosing pH-Up / pH-Down Detail (Rak + Pompa Peristaltik + Selang + Tetesan) ----------
 function DosingKolam3D({ k, r, tinggiDinding, tinggiAir }) {
   const tetes = useRef([]);
+  const rotorUp = useRef();
+  const rotorDown = useRef();
   const sudut = -Math.PI / 4;
-  const px = Math.cos(sudut) * (r + 0.36);
-  const pz = Math.sin(sudut) * (r + 0.36);
-  const tx = Math.cos(sudut) * (r - 0.32);
-  const tz = Math.sin(sudut) * (r - 0.32);
+  const cos = Math.cos(sudut);
+  const sin = Math.sin(sudut);
+  const px = cos * (r + 0.44);
+  const pz = sin * (r + 0.44);
+  const tx = cos * (r - 0.34);
+  const tz = sin * (r - 0.34);
   const aktif = Boolean(k.akt.pompaUp || k.akt.pompaDown);
   const warna = k.akt.pompaUp ? PALET.hijau : STATUS.panen.solid;
 
-  useFrame(({ clock }) => {
+  const selangGeo = useMemo(() => {
+    const kurva = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(px, 0.78, pz),
+      new THREE.Vector3(cos * (r + 0.14), tinggiDinding + 0.34, sin * (r + 0.14)),
+      new THREE.Vector3(tx, tinggiDinding + 0.22, tz),
+    ]);
+    return new THREE.TubeGeometry(kurva, 22, 0.018, 8, false);
+  }, [px, pz, tx, tz, cos, sin, r, tinggiDinding]);
+  useEffect(() => () => selangGeo.dispose(), [selangGeo]);
+
+  useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
+    const d = Math.min(0.05, dt);
+    if (rotorUp.current && k.akt.pompaUp) rotorUp.current.rotation.z -= d * 10;
+    if (rotorDown.current && k.akt.pompaDown) rotorDown.current.rotation.z -= d * 10;
     tetes.current.forEach((m, j) => {
       if (!m) return;
       m.visible = aktif;
@@ -556,22 +666,183 @@ function DosingKolam3D({ k, r, tinggiDinding, tinggiAir }) {
 
   return (
     <group>
-      {/* Botol pH-Up (hijau) & pH-Down (ungu) di tepi kolam */}
-      <mesh position={[px - 0.1, 0.32, pz]}>
-        <cylinderGeometry args={[0.09, 0.09, 0.34, 14]} />
-        <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={k.akt.pompaUp ? 0.9 : 0.05} />
+      {/* Rak stasiun dosing pH */}
+      <group position={[px, 0, pz]} rotation-y={-sudut}>
+        <RoundedBox args={[0.42, 0.05, 0.56]} radius={0.015} position-y={0.22}>
+          <meshStandardMaterial color="#cfd8dc" metalness={0.5} roughness={0.35} />
+        </RoundedBox>
+        {[[-0.16, -0.22], [0.16, -0.22], [-0.16, 0.22], [0.16, 0.22]].map(([lx, lz], idx) => (
+          <mesh key={idx} position={[lx, 0.11, lz]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.22, 8]} />
+            <meshStandardMaterial color="#78909c" metalness={0.6} roughness={0.35} />
+          </mesh>
+        ))}
+        {/* Jerigen pH-Up (hijau) + tutup */}
+        <mesh position={[0, 0.42, -0.14]}>
+          <cylinderGeometry args={[0.095, 0.095, 0.36, 18]} />
+          <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={k.akt.pompaUp ? 0.8 : 0.08} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.62, -0.14]}>
+          <cylinderGeometry args={[0.036, 0.036, 0.05, 12]} />
+          <meshStandardMaterial color="#263238" />
+        </mesh>
+        {/* Jerigen pH-Down (ungu) + tutup */}
+        <mesh position={[0, 0.42, 0.14]}>
+          <cylinderGeometry args={[0.095, 0.095, 0.36, 18]} />
+          <meshStandardMaterial color={STATUS.panen.solid} emissive={STATUS.panen.solid} emissiveIntensity={k.akt.pompaDown ? 0.8 : 0.08} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.62, 0.14]}>
+          <cylinderGeometry args={[0.036, 0.036, 0.05, 12]} />
+          <meshStandardMaterial color="#263238" />
+        </mesh>
+        {/* Panel 2× Pompa Peristaltik di atas jerigen */}
+        <RoundedBox args={[0.1, 0.26, 0.48]} radius={0.02} position={[-0.12, 0.72, 0]}>
+          <meshStandardMaterial color="#1E3A47" roughness={0.4} metalness={0.3} />
+        </RoundedBox>
+        <mesh ref={rotorUp} position={[-0.18, 0.74, -0.12]} rotation-y={Math.PI / 2}>
+          <cylinderGeometry args={[0.065, 0.065, 0.04, 14]} />
+          <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={k.akt.pompaUp ? 1.0 : 0.1} />
+        </mesh>
+        <mesh ref={rotorDown} position={[-0.18, 0.74, 0.12]} rotation-y={Math.PI / 2}>
+          <cylinderGeometry args={[0.065, 0.065, 0.04, 14]} />
+          <meshStandardMaterial color={STATUS.panen.solid} emissive={STATUS.panen.solid} emissiveIntensity={k.akt.pompaDown ? 1.0 : 0.1} />
+        </mesh>
+      </group>
+      {/* Selang silikon melengkung melewati bibir kolam + nosel tetes */}
+      <mesh geometry={selangGeo}>
+        <meshStandardMaterial color={aktif ? warna : '#b0bec5'} emissive={aktif ? warna : '#000000'} emissiveIntensity={aktif ? 0.45 : 0} transparent opacity={0.85} />
       </mesh>
-      <mesh position={[px + 0.12, 0.32, pz + 0.08]}>
-        <cylinderGeometry args={[0.09, 0.09, 0.34, 14]} />
-        <meshStandardMaterial color={STATUS.panen.solid} emissive={STATUS.panen.solid} emissiveIntensity={k.akt.pompaDown ? 0.9 : 0.05} />
+      <mesh position={[tx, tinggiDinding + 0.2, tz]}>
+        <cylinderGeometry args={[0.028, 0.018, 0.08, 10]} />
+        <meshStandardMaterial color="#cfd8dc" metalness={0.7} roughness={0.25} />
       </mesh>
       {/* Tetesan dosing animasi ke dalam kolam */}
       {[0, 1, 2, 3, 4].map((j) => (
         <mesh key={j} ref={(el) => { tetes.current[j] = el; }} visible={false}>
-          <sphereGeometry args={[0.065, 10, 10]} />
+          <sphereGeometry args={[0.065, 12, 12]} />
           <meshStandardMaterial color={warna} emissive={warna} emissiveIntensity={1.2} toneMapped={false} />
         </mesh>
       ))}
+    </group>
+  );
+}
+
+// ---------- Node ESP32 + Rak 5 Sensor Presisi (pH, TDS+MOSFET, DS18B20, JSN-SR04T, DO) ----------
+function NodeSensor3D({ sim, k, pNode, tinggiDinding, tinggiAir, nodeTerisolasi }) {
+  const sonarRef = useRef();
+  const ledRef = useRef();
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (sonarRef.current) {
+      const f = (t * 0.9) % 1;
+      sonarRef.current.position.y = tinggiDinding + 0.08 - f * Math.max(0.18, tinggiDinding + 0.08 - tinggiAir);
+      const s = 0.4 + f * 1.6;
+      sonarRef.current.scale.set(s, s, 1);
+      sonarRef.current.material.opacity = (1 - f) * 0.65;
+    }
+    if (ledRef.current) {
+      ledRef.current.material.emissiveIntensity = nodeTerisolasi
+        ? (Math.sin(t * 10) > 0 ? 1.8 : 0.1)
+        : k.online
+          ? 0.7 + 0.5 * Math.sin(t * 3)
+          : 0.05;
+    }
+  });
+
+  const warnaBox = nodeTerisolasi ? STATUS.keamanan.solid : !k.online ? '#78909c' : PALET.biru;
+
+  return (
+    <group position={pNode}>
+      {/* Tiang galvanis + pelat dasar */}
+      <mesh position-y={(tinggiDinding + 0.64) / 2}>
+        <cylinderGeometry args={[0.044, 0.05, tinggiDinding + 0.64, 12]} />
+        <meshStandardMaterial color="#90a4ae" metalness={0.65} roughness={0.3} />
+      </mesh>
+      <mesh position-y={0.03}>
+        <cylinderGeometry args={[0.13, 0.14, 0.06, 16]} />
+        <meshStandardMaterial color="#607d8b" metalness={0.6} roughness={0.4} />
+      </mesh>
+
+      {/* Box IP65 ESP32 + jendela PCB & ADS1115 + antena Wi-Fi SMA */}
+      <group position-y={tinggiDinding + 0.68} rotation-y={-Math.PI / 4}>
+        <RoundedBox args={[0.42, 0.3, 0.2]} radius={0.03} castShadow>
+          <meshStandardMaterial color={warnaBox} emissive={warnaBox} emissiveIntensity={nodeTerisolasi ? 0.55 : 0.12} roughness={0.35} />
+        </RoundedBox>
+        {/* Jendela transparan + PCB ESP32 & ADS1115 */}
+        <mesh position={[0, 0, 0.102]}>
+          <planeGeometry args={[0.3, 0.18]} />
+          <meshStandardMaterial color="#0F2B24" roughness={0.2} metalness={0.2} />
+        </mesh>
+        <mesh position={[-0.06, 0, 0.106]}>
+          <boxGeometry args={[0.12, 0.11, 0.01]} />
+          <meshStandardMaterial color="#1B5E20" />
+        </mesh>
+        <mesh position={[0.07, 0.02, 0.106]}>
+          <boxGeometry args={[0.07, 0.06, 0.01]} />
+          <meshStandardMaterial color={PALET.biru} emissive={PALET.biru} emissiveIntensity={0.4} />
+        </mesh>
+        {/* LED telemetri */}
+        <mesh ref={ledRef} position={[0.14, 0.09, 0.106]}>
+          <sphereGeometry args={[0.022, 10, 10]} />
+          <meshStandardMaterial
+            color={nodeTerisolasi ? STATUS.keamanan.solid : k.online ? PALET.hijau : '#90a4ae'}
+            emissive={nodeTerisolasi ? STATUS.keamanan.solid : k.online ? PALET.hijau : '#000'}
+            emissiveIntensity={0.9}
+          />
+        </mesh>
+        {/* Antena SMA Wi-Fi */}
+        <mesh position={[0.14, 0.27, 0]}>
+          <cylinderGeometry args={[0.012, 0.016, 0.28, 8]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.35} />
+        </mesh>
+      </group>
+
+      {/* Boom lengan penyangga rak probe masuk ke atas kolam */}
+      <mesh position={[-0.28, tinggiDinding + 0.18, -0.28]} rotation-y={Math.PI / 4}>
+        <boxGeometry args={[0.74, 0.045, 0.07]} />
+        <meshStandardMaterial color="#cfd8dc" metalness={0.65} roughness={0.28} />
+      </mesh>
+      <RoundedBox args={[0.34, 0.06, 0.18]} radius={0.018} position={[-0.5, tinggiDinding + 0.16, -0.5]} rotation-y={Math.PI / 4}>
+        <meshStandardMaterial color="#37474f" roughness={0.4} />
+      </RoundedBox>
+
+      {/* 1. Probe pH (konektor BNC biru) */}
+      <group position={[-0.56, tinggiDinding - 0.34, -0.56]}>
+        <mesh><cylinderGeometry args={[0.022, 0.02, 0.96, 10]} /><meshStandardMaterial color={PALET.biru} roughness={0.3} /></mesh>
+        <mesh position-y={0.5}><cylinderGeometry args={[0.032, 0.026, 0.08, 10]} /><meshStandardMaterial color="#0b4f82" /></mesh>
+        <mesh position-y={-0.5}><sphereGeometry args={[0.026, 10, 10]} /><meshStandardMaterial color="#80deea" transparent opacity={0.85} /></mesh>
+      </group>
+
+      {/* 2. Probe TDS + MOSFET Sequential Reading */}
+      <group position={[-0.49, tinggiDinding - 0.34, -0.51]}>
+        <mesh><cylinderGeometry args={[0.022, 0.022, 0.92, 10]} /><meshStandardMaterial color="#263238" roughness={0.4} /></mesh>
+        <mesh position-y={-0.48}><cylinderGeometry args={[0.016, 0.016, 0.08, 8]} /><meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.2} /></mesh>
+      </group>
+
+      {/* 3. Probe Suhu DS18B20 (ujung kapsul stainless) */}
+      <group position={[-0.43, tinggiDinding - 0.32, -0.46]}>
+        <mesh><cylinderGeometry args={[0.016, 0.016, 0.88, 10]} /><meshStandardMaterial color="#455a64" /></mesh>
+        <mesh position-y={-0.46}><cylinderGeometry args={[0.024, 0.024, 0.14, 12]} /><meshStandardMaterial color="#eceff1" metalness={0.9} roughness={0.18} /></mesh>
+      </group>
+
+      {/* 4. Probe DO (membran toska, aktif bila konfigurasi pasca-hibah) */}
+      {sim.adaDo && (
+        <group position={[-0.52, tinggiDinding - 0.36, -0.44]}>
+          <mesh><cylinderGeometry args={[0.024, 0.024, 0.96, 10]} /><meshStandardMaterial color={PALET.toska} roughness={0.3} /></mesh>
+          <mesh position-y={-0.5}><cylinderGeometry args={[0.028, 0.026, 0.09, 12]} /><meshStandardMaterial color="#b2ebf2" metalness={0.5} roughness={0.25} /></mesh>
+        </group>
+      )}
+
+      {/* 5. Sensor Level Ultrasonik JSN-SR04T (di atas permukaan air + gelombang sonar) */}
+      <group position={[-0.42, tinggiDinding + 0.1, -0.55]}>
+        <mesh><cylinderGeometry args={[0.045, 0.045, 0.07, 16]} /><meshStandardMaterial color="#263238" metalness={0.4} roughness={0.35} /></mesh>
+        <mesh position-y={-0.038}><cylinderGeometry args={[0.036, 0.036, 0.015, 16]} /><meshStandardMaterial color="#cfd8dc" metalness={0.8} roughness={0.2} /></mesh>
+      </group>
+      <mesh ref={sonarRef} position={[-0.42, tinggiDinding, -0.55]} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[0.05, 0.075, 24]} />
+        <meshBasicMaterial color={PALET.teal} transparent opacity={0.55} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 }
@@ -597,7 +868,8 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
   const r = radiusKolam(k);
   const tinggiDinding = k.geom.kedalamanM + 0.28;
   const tinggiAir = Math.max(0.12, k.geom.kedalamanM * (k.air.volumeL / k.geom.V0));
-  const air = warnaAir(k);
+  const airObj = useMemo(() => new THREE.Color(), []);
+  const air = warnaAir(k, airObj);
   const info = INFO_STATE[k.fsm.state];
   const terkunci = sim.terkunci(k);
   const nodeTerisolasi = Boolean(k.terisolasi || sim.keamanan.terisolasi?.(k.id));
@@ -675,31 +947,15 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
       )}
       <CincinIsolasi aktif={nodeTerisolasi} r={r + 0.16} />
 
-      {/* Node ESP32 + Rak Probe */}
-      <group position={pNode}>
-        <mesh position-y={(tinggiDinding + 0.6) / 2}>
-          <cylinderGeometry args={[0.045, 0.045, tinggiDinding + 0.6, 8]} />
-          <meshStandardMaterial color="#90a4ae" />
-        </mesh>
-        <mesh position-y={tinggiDinding + 0.65}>
-          <boxGeometry args={[0.38, 0.26, 0.16]} />
-          <meshStandardMaterial
-            color={nodeTerisolasi ? STATUS.keamanan.solid : !k.online ? '#78909c' : PALET.biru}
-            emissive={nodeTerisolasi ? STATUS.keamanan.solid : PALET.biru}
-            emissiveIntensity={nodeTerisolasi ? 0.7 : 0.15}
-          />
-        </mesh>
-        <mesh position={[-0.28, tinggiDinding + 0.15, -0.28]} rotation-z={0.15}>
-          <boxGeometry args={[0.52, 0.04, 0.12]} />
-          <meshStandardMaterial color="#cfd8dc" />
-        </mesh>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <mesh key={i} position={[-0.46 + i * 0.055, tinggiDinding - 0.35, -0.46 + i * 0.055]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.9, 6]} />
-            <meshStandardMaterial color={[PALET.biru, '#263238', '#90a4ae', PALET.hijau, PALET.toska][i]} />
-          </mesh>
-        ))}
-      </group>
+      {/* Node ESP32 + Rak 5 Sensor Presisi */}
+      <NodeSensor3D
+        sim={sim}
+        k={k}
+        pNode={pNode}
+        tinggiDinding={tinggiDinding}
+        tinggiAir={tinggiAir}
+        nodeTerisolasi={nodeTerisolasi}
+      />
 
       {/* Auto-feeder + pelet + gembok interlock */}
       <AutoFeeder3D k={k} terkunci={terkunci} pFeeder={pFeeder} tinggiAir={tinggiAir} />
@@ -775,11 +1031,14 @@ function PipaDrain({ k, dari, ke }) {
   );
 }
 
-// ---------- Unit Pemisah Limbah (Corong + Stirrer + Aliran POC + Pupuk Padat) ----------
+// ---------- Unit Pemisah Limbah Detail (Corong + Stirrer + Ball Valve + YF-S201 + Tangki IBC + Pupuk Padat) ----------
 function UnitLimbah3D({ sim, pos, label }) {
   const L = sim.limbah;
   const baling = useRef();
+  const rpmRef = useRef(0);
   const alirPoc = useRef([]);
+  const ledFlowRef = useRef();
+  const saringanWarna = useMemo(() => new THREE.Color(), []);
   const isi = Math.min(1, L.corong.isiPersen / 100);
   const hF = 1.35;
   const rAtas = 0.88;
@@ -792,9 +1051,16 @@ function UnitLimbah3D({ sim, pos, label }) {
   const katupBuka = L.katupBawah.posisi > 0.5;
   const mengalir = L.debit.lpmAktual > 0.05;
   const info = INFO_STATE[L.state];
+  saringanWarna.copy(WARNA_SARINGAN_BERSIH).lerp(WARNA_SARINGAN_KOTOR, Math.min(1, L.corong.keranjangPersen / 100));
 
   useFrame(({ clock }, dt) => {
-    if (baling.current && L.pengaduk.aktif) baling.current.rotation.y += dt * 11;
+    const d = Math.min(0.05, dt);
+    const targetRpm = L.pengaduk.aktif ? 11.5 : 0;
+    rpmRef.current = THREE.MathUtils.damp(rpmRef.current, targetRpm, 5.5, d);
+    if (baling.current && rpmRef.current > 0.02) baling.current.rotation.y += d * rpmRef.current;
+    if (ledFlowRef.current) {
+      ledFlowRef.current.material.emissiveIntensity = mengalir ? (0.8 + 0.8 * Math.sin(clock.elapsedTime * 12)) : 0.08;
+    }
     alirPoc.current.forEach((m, i) => {
       if (!m) return;
       m.visible = mengalir;
@@ -806,85 +1072,139 @@ function UnitLimbah3D({ sim, pos, label }) {
 
   return (
     <group position={[pos[0], 0, pos[1]]}>
-      {[[-0.72, -0.72], [0.72, -0.72], [-0.72, 0.72], [0.72, 0.72]].map(([x, z], i) => (
-        <mesh key={i} position={[x, (yF - hF / 2) / 2, z]}>
-          <boxGeometry args={[0.075, yF - hF / 2, 0.075]} />
-          <meshStandardMaterial color="#78909c" />
-        </mesh>
+      {/* Rangka baja galvanis 4 kaki + palang pengaku */}
+      {[[-0.76, -0.76], [0.76, -0.76], [-0.76, 0.76], [0.76, 0.76]].map(([x, z], i) => (
+        <group key={i}>
+          <mesh position={[x, (yF - hF / 2 + 0.55) / 2, z]}>
+            <boxGeometry args={[0.075, yF - hF / 2 + 0.55, 0.075]} />
+            <meshStandardMaterial color="#78909c" metalness={0.6} roughness={0.35} />
+          </mesh>
+          <mesh position={[x, 0.03, z]}>
+            <boxGeometry args={[0.16, 0.06, 0.16]} />
+            <meshStandardMaterial color="#546e7a" metalness={0.5} roughness={0.45} />
+          </mesh>
+        </group>
       ))}
+      <mesh position={[0, yF - hF / 2 + 0.35, -0.76]}><boxGeometry args={[1.52, 0.06, 0.06]} /><meshStandardMaterial color="#78909c" metalness={0.6} /></mesh>
+      <mesh position={[0, yF - hF / 2 + 0.35, 0.76]}><boxGeometry args={[1.52, 0.06, 0.06]} /><meshStandardMaterial color="#78909c" metalness={0.6} /></mesh>
+      <mesh position={[-0.76, yF - hF / 2 + 0.35, 0]}><boxGeometry args={[0.06, 0.06, 1.52]} /><meshStandardMaterial color="#78909c" metalness={0.6} /></mesh>
+      <mesh position={[0.76, yF - hF / 2 + 0.35, 0]}><boxGeometry args={[0.06, 0.06, 1.52]} /><meshStandardMaterial color="#78909c" metalness={0.6} /></mesh>
+
+      {/* Corong pemisah + flensa bibir atas stainless */}
       <mesh position-y={yF}>
-        <cylinderGeometry args={[rAtas, rBawah, hF, 36, 1, true]} />
+        <cylinderGeometry args={[rAtas, rBawah, hF, 44, 1, true]} />
         <meshStandardMaterial color="#d9e6e8" metalness={0.55} roughness={0.22} transparent opacity={0.42} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position-y={yF + hF / 2} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[rAtas, 0.032, 10, 44]} />
+        <meshStandardMaterial color="#cfd8dc" metalness={0.75} roughness={0.25} />
       </mesh>
       {isi > 0.01 && (
         <mesh position-y={yF - hF / 2 + hCair / 2}>
-          <cylinderGeometry args={[rCair, rBawah, hCair, 32]} />
+          <cylinderGeometry args={[rCair, rBawah, hCair, 36]} />
           <meshStandardMaterial color={PALET.teal} transparent opacity={0.78} />
         </mesh>
       )}
+      {/* Keranjang saringan stainless lepas-pasang */}
       <mesh position-y={yF - hF / 2 + 0.02}>
-        <cylinderGeometry args={[rBawah + 0.06, rBawah + 0.06, 0.035, 24]} />
-        <meshStandardMaterial color={new THREE.Color('#b0bec5').lerp(new THREE.Color('#5b4a32'), Math.min(1, L.corong.keranjangPersen / 100))} />
+        <cylinderGeometry args={[rBawah + 0.08, rBawah + 0.06, 0.05, 28]} />
+        <meshStandardMaterial color={saringanWarna} metalness={0.5} roughness={0.45} />
       </mesh>
+      {/* Motor DC Stirrer 12V + jembatan dudukan + poros + baling-baling */}
+      <mesh position-y={yF + hF / 2 + 0.34}><boxGeometry args={[1.86, 0.06, 0.14]} /><meshStandardMaterial color="#607d8b" metalness={0.6} /></mesh>
       <mesh position-y={yF + 0.25}>
-        <cylinderGeometry args={[0.03, 0.03, hF + 0.42, 6]} />
-        <meshStandardMaterial color="#607d8b" />
+        <cylinderGeometry args={[0.03, 0.03, hF + 0.44, 10]} />
+        <meshStandardMaterial color="#b0bec5" metalness={0.75} roughness={0.25} />
       </mesh>
-      <mesh position-y={yF + hF / 2 + 0.5}>
-        <boxGeometry args={[0.32, 0.24, 0.32]} />
-        <meshStandardMaterial color={PALET.biru} />
-      </mesh>
+      <RoundedBox args={[0.34, 0.26, 0.34]} radius={0.04} position-y={yF + hF / 2 + 0.5}>
+        <meshStandardMaterial color={PALET.biru} metalness={0.35} roughness={0.35} />
+      </RoundedBox>
       <group ref={baling} position-y={yF - hF / 2 + 0.25}>
-        <mesh><boxGeometry args={[0.56, 0.04, 0.09]} /><meshStandardMaterial color={L.pengaduk.aktif ? PALET.toska : '#90a4ae'} emissive={L.pengaduk.aktif ? PALET.toska : '#000'} emissiveIntensity={0.45} /></mesh>
-        <mesh rotation-y={Math.PI / 2}><boxGeometry args={[0.56, 0.04, 0.09]} /><meshStandardMaterial color={L.pengaduk.aktif ? PALET.toska : '#90a4ae'} emissive={L.pengaduk.aktif ? PALET.toska : '#000'} emissiveIntensity={0.45} /></mesh>
+        <mesh><boxGeometry args={[0.58, 0.045, 0.095]} /><meshStandardMaterial color={L.pengaduk.aktif ? PALET.toska : '#90a4ae'} emissive={L.pengaduk.aktif ? PALET.toska : '#000'} emissiveIntensity={0.45} /></mesh>
+        <mesh rotation-y={Math.PI / 2}><boxGeometry args={[0.58, 0.045, 0.095]} /><meshStandardMaterial color={L.pengaduk.aktif ? PALET.toska : '#90a4ae'} emissive={L.pengaduk.aktif ? PALET.toska : '#000'} emissiveIntensity={0.45} /></mesh>
       </group>
-      <mesh position-y={yF - hF / 2 - 0.2}>
-        <sphereGeometry args={[0.13, 16, 16]} />
-        <meshStandardMaterial color={katupBuka ? STATUS.normal.solid : STATUS.cleaning.solid} emissive={katupBuka ? STATUS.normal.solid : STATUS.cleaning.solid} emissiveIntensity={0.45} />
-      </mesh>
+
+      {/* Motorized Ball Valve 12V (badan katup + kotak aktuator) */}
+      <group position-y={yF - hF / 2 - 0.2}>
+        <mesh>
+          <sphereGeometry args={[0.13, 18, 18]} />
+          <meshStandardMaterial color={katupBuka ? STATUS.normal.solid : STATUS.cleaning.solid} emissive={katupBuka ? STATUS.normal.solid : STATUS.cleaning.solid} emissiveIntensity={0.45} />
+        </mesh>
+        <RoundedBox args={[0.18, 0.18, 0.18]} radius={0.03} position={[-0.2, 0, 0]}>
+          <meshStandardMaterial color={PALET.biru} roughness={0.35} metalness={0.35} />
+        </RoundedBox>
+      </group>
+
+      {/* Pipa keluaran + Sensor Waterflow Hall YF-S201 */}
       <mesh position={[0.92, yF - hF / 2 - 0.45, 0]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.055, 0.055, 1.85, 8]} />
-        <meshStandardMaterial color={mengalir ? PALET.teal : '#9aa7ab'} transparent opacity={0.55} />
+        <cylinderGeometry args={[0.055, 0.055, 1.85, 12]} />
+        <meshStandardMaterial color={mengalir ? PALET.teal : '#9aa7ab'} transparent opacity={0.62} />
       </mesh>
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <mesh key={i} ref={(el) => { alirPoc.current[i] = el; }} visible={false}>
-          <sphereGeometry args={[0.075, 8, 8]} />
+          <sphereGeometry args={[0.075, 10, 10]} />
           <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={0.9} />
         </mesh>
       ))}
-      <mesh position={[0.75, yF - hF / 2 - 0.45, 0]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.1, 0.1, 0.24, 12]} />
-        <meshStandardMaterial color={PALET.biru} emissive={mengalir ? PALET.biru : '#000000'} emissiveIntensity={0.5} />
-      </mesh>
-      {/* Tangki POC */}
-      <group position={[2.25, 0, 0]}>
-        <mesh position-y={0.7}>
-          <boxGeometry args={[1.15, 1.4, 1.15]} />
-          <meshStandardMaterial color="#eceff1" transparent opacity={0.35} />
+      <group position={[0.78, yF - hF / 2 - 0.45, 0]}>
+        <mesh rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.1, 0.1, 0.26, 16]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.4} />
         </mesh>
+        <RoundedBox args={[0.18, 0.14, 0.14]} radius={0.02} position-y={0.12}>
+          <meshStandardMaterial color={PALET.biru} roughness={0.35} />
+        </RoundedBox>
+        <mesh ref={ledFlowRef} position={[0, 0.16, 0.075]}>
+          <sphereGeometry args={[0.025, 10, 10]} />
+          <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={0.1} />
+        </mesh>
+      </group>
+
+      {/* Tangki POC (IBC dengan rangka pipa galvanis + Float Switch) */}
+      <group position={[2.25, 0, 0]}>
+        <RoundedBox args={[1.15, 1.4, 1.15]} radius={0.06} position-y={0.7}>
+          <meshStandardMaterial color="#eceff1" transparent opacity={0.34} />
+        </RoundedBox>
+        {[0.38, 0.96].map((ry) => (
+          <mesh key={ry} position-y={ry}>
+            <boxGeometry args={[1.2, 0.035, 1.2]} />
+            <meshStandardMaterial color="#90a4ae" metalness={0.65} roughness={0.3} wireframe />
+          </mesh>
+        ))}
+        <mesh position-y={1.44}><cylinderGeometry args={[0.14, 0.14, 0.08, 16]} /><meshStandardMaterial color="#263238" /></mesh>
         <mesh position-y={0.02 + (1.36 * poc) / 2} scale={[1, Math.max(0.02, poc), 1]}>
           <boxGeometry args={[1.04, 1.36, 1.04]} />
           <meshStandardMaterial color={PALET.hijau} transparent opacity={0.86} />
         </mesh>
-        <mesh position={[0.65, 1.3, 0]}>
-          <sphereGeometry args={[0.075, 10, 10]} />
-          <meshStandardMaterial color={L.tangkiPoc.floatPenuh ? STATUS.aerasi.solid : STATUS.normal.solid} emissive={L.tangkiPoc.floatPenuh ? STATUS.aerasi.solid : '#000000'} />
+        {/* Float Switch */}
+        <mesh position={[0.64, 1.3, 0]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.018, 0.018, 0.18, 8]} />
+          <meshStandardMaterial color="#607d8b" />
+        </mesh>
+        <mesh position={[0.74, 1.3, 0]}>
+          <sphereGeometry args={[0.08, 14, 14]} />
+          <meshStandardMaterial
+            color={L.tangkiPoc.floatPenuh ? STATUS.aerasi.solid : STATUS.normal.solid}
+            emissive={L.tangkiPoc.floatPenuh ? STATUS.aerasi.solid : STATUS.normal.solid}
+            emissiveIntensity={L.tangkiPoc.floatPenuh ? 1.1 : 0.35}
+          />
         </mesh>
       </group>
+
       {/* Wadah Pupuk Padat */}
       <group position={[-1.75, 0, 0]}>
-        <mesh position-y={0.25}>
-          <boxGeometry args={[0.92, 0.5, 0.72]} />
+        <RoundedBox args={[0.94, 0.52, 0.74]} radius={0.04} position-y={0.26}>
           <meshStandardMaterial color="#8d6e63" transparent opacity={0.42} />
-        </mesh>
+        </RoundedBox>
         <mesh position-y={0.02 + 0.23 * padat} scale={[1, Math.max(0.03, padat), 1]}>
           <boxGeometry args={[0.84, 0.46, 0.64]} />
           <meshStandardMaterial color="#5b4a32" />
         </mesh>
       </group>
+
       <Label3D
         tampil={label}
-        position={[0, yF + hF / 2 + 1.15, 0]}
+        position={[0, yF + hF / 2 + 1.18, 0]}
         judul="Unit Pemisah Limbah"
         sub={`${info?.label}${L.pengaduk.aktif ? ' · Stirrer ON' : ''} · ${L.debit.lpm.toFixed(1)} L/m`}
         nada={info?.nada}
@@ -893,20 +1213,26 @@ function UnitLimbah3D({ sim, pos, label }) {
   );
 }
 
-// ---------- Master Smart Security Gateway + Cloud ----------
+// ---------- Master Smart Security Gateway Arduino UNO Q 4GB + Tiang Sensor Cuaca Lokal ----------
 function Gateway3D({ sim, pos, label }) {
   const gw = sim.gateway;
   const ledKeamanan = useRef();
   const buzzer = useRef();
+  const anemometer = useRef();
   const terburuk = sim.kolam.reduce((m, k) => {
     const urut = ['NORMAL', 'AERATION_ALERT', 'PH_RECOVERY', 'CLEANING', 'SECURITY_ISOLATION'];
     return urut.indexOf(k.fsm.state) > urut.indexOf(m) ? k.fsm.state : m;
   }, 'NORMAL');
   const layar = gw.mpu.status === 'HANG' ? STATUS.aerasi.solid : WARNA_STATE[terburuk] || STATUS.normal.solid;
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
+    const d = Math.min(0.05, dt);
     if (ledKeamanan.current) ledKeamanan.current.material.emissiveIntensity = gw.led.keamanan ? (Math.sin(t * 10) > 0 ? 1.8 : 0.1) : 0;
     if (buzzer.current) { const s = gw.buzzer.aktif && !gw.buzzer.bisu ? 1 + 0.18 * Math.sin(t * 30) : 1; buzzer.current.scale.set(s, 1, s); }
+    if (anemometer.current) {
+      const hujan = sim.cuaca.kondisi.hujanMmJam || 0;
+      anemometer.current.rotation.y += d * (2.2 + Math.min(10, hujan * 0.9));
+    }
   });
   const led = [
     { on: gw.led.normal, c: STATUS.normal.solid },
@@ -915,27 +1241,62 @@ function Gateway3D({ sim, pos, label }) {
   ];
   return (
     <group position={[pos[0], 0, pos[1]]} rotation-y={Math.PI / 2}>
-      <mesh position-y={0.6}><boxGeometry args={[0.14, 1.2, 0.14]} /><meshStandardMaterial color="#78909c" /></mesh>
-      <mesh position-y={1.58}><boxGeometry args={[1.45, 1.0, 0.32]} /><meshStandardMaterial color="#132A22" /></mesh>
-      <mesh position={[-0.14, 1.62, 0.17]}><planeGeometry args={[0.92, 0.6]} /><meshStandardMaterial color={layar} emissive={layar} emissiveIntensity={0.62} /></mesh>
+      {/* Tiang penyangga + tapak */}
+      <mesh position-y={0.6}><cylinderGeometry args={[0.075, 0.085, 1.2, 14]} /><meshStandardMaterial color="#78909c" metalness={0.6} roughness={0.35} /></mesh>
+      <mesh position-y={0.04}><cylinderGeometry args={[0.26, 0.28, 0.08, 20]} /><meshStandardMaterial color="#546e7a" metalness={0.55} /></mesh>
+      {/* Kabinet NEMA IP65 Arduino UNO Q 4GB + kanopi pelindung hujan */}
+      <RoundedBox args={[1.52, 1.06, 0.36]} radius={0.05} position-y={1.6} castShadow>
+        <meshStandardMaterial color="#132A22" roughness={0.38} metalness={0.25} />
+      </RoundedBox>
+      <RoundedBox args={[1.64, 0.06, 0.5]} radius={0.02} position={[0, 2.15, 0.06]}>
+        <meshStandardMaterial color="#37474f" metalness={0.55} roughness={0.35} />
+      </RoundedBox>
+      {/* Layar TFT 3,5–5" dalam bezel */}
+      <RoundedBox args={[0.98, 0.66, 0.03]} radius={0.02} position={[-0.16, 1.64, 0.18]}>
+        <meshStandardMaterial color="#09181A" roughness={0.25} />
+      </RoundedBox>
+      <mesh position={[-0.16, 1.64, 0.198]}><planeGeometry args={[0.9, 0.58]} /><meshStandardMaterial color={layar} emissive={layar} emissiveIntensity={0.62} /></mesh>
+      {/* 4 LED FR-15 dengan cincin bezel */}
       {led.map((l, i) => (
-        <mesh key={i} position={[0.5, 1.88 - i * 0.15, 0.17]}>
-          <sphereGeometry args={[0.05, 10, 10]} />
-          <meshStandardMaterial color={l.c} emissive={l.c} emissiveIntensity={l.on ? 1.5 : 0.05} />
+        <mesh key={i} position={[0.52, 1.92 - i * 0.145, 0.19]}>
+          <sphereGeometry args={[0.048, 12, 12]} />
+          <meshStandardMaterial color={l.c} emissive={l.c} emissiveIntensity={l.on ? 1.5 : 0.06} />
         </mesh>
       ))}
-      <mesh ref={ledKeamanan} position={[0.5, 1.43, 0.17]}>
-        <sphereGeometry args={[0.05, 10, 10]} />
+      <mesh ref={ledKeamanan} position={[0.52, 1.485, 0.19]}>
+        <sphereGeometry args={[0.048, 12, 12]} />
         <meshStandardMaterial color={STATUS.keamanan.solid} emissive={STATUS.keamanan.solid} emissiveIntensity={0} />
       </mesh>
-      <mesh ref={buzzer} position={[0.5, 1.22, 0.18]} rotation-x={Math.PI / 2}>
-        <cylinderGeometry args={[0.065, 0.065, 0.05, 14]} />
+      {/* Tombol Fisik Manual Feed D4 + Buzzer D5 */}
+      <mesh position={[0.42, 1.24, 0.2]} rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[0.06, 0.065, 0.06, 16]} />
+        <meshStandardMaterial color={PALET.hijau} emissive={PALET.hijau} emissiveIntensity={0.25} />
+      </mesh>
+      <mesh ref={buzzer} position={[0.6, 1.24, 0.19]} rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[0.055, 0.055, 0.045, 16]} />
         <meshStandardMaterial color="#111" />
       </mesh>
-      <mesh position={[0.6, 2.32, 0]}><cylinderGeometry args={[0.018, 0.018, 0.52, 6]} /><meshStandardMaterial color="#b0bec5" /></mesh>
+      {/* Dual Antena Wi-Fi Lokal */}
+      <mesh position={[0.62, 2.46, 0]}><cylinderGeometry args={[0.016, 0.02, 0.58, 10]} /><meshStandardMaterial color="#cfd8dc" metalness={0.7} /></mesh>
+      <mesh position={[-0.62, 2.42, 0]}><cylinderGeometry args={[0.016, 0.02, 0.5, 10]} /><meshStandardMaterial color="#cfd8dc" metalness={0.7} /></mesh>
+      {/* Tiang Stasiun Cuaca Lokal (Barometer/RH Shield + Anemometer berputar) */}
+      <group position={[-0.25, 2.18, -0.04]}>
+        <mesh position-y={0.28}><cylinderGeometry args={[0.02, 0.02, 0.56, 8]} /><meshStandardMaterial color="#b0bec5" metalness={0.6} /></mesh>
+        {[0.24, 0.3, 0.36].map((ry) => (
+          <mesh key={ry} position-y={ry}><cylinderGeometry args={[0.085, 0.095, 0.03, 16]} /><meshStandardMaterial color="#f1f5f9" roughness={0.4} /></mesh>
+        ))}
+        <group ref={anemometer} position-y={0.57}>
+          {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((a) => (
+            <group key={a} rotation-y={a}>
+              <mesh position={[0.08, 0, 0]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.008, 0.008, 0.16, 6]} /><meshStandardMaterial color="#90a4ae" /></mesh>
+              <mesh position={[0.16, 0, 0]}><sphereGeometry args={[0.032, 10, 10]} /><meshStandardMaterial color={PALET.biru} /></mesh>
+            </group>
+          ))}
+        </group>
+      </group>
       <Label3D
         tampil={label}
-        position={[0, 2.95, 0]}
+        position={[0, 3.1, 0]}
         judul="Master Gateway · UNO Q"
         sub={gw.mpu.status === 'HANG' ? 'MPU reboot · STM32 pegang kunci' : `${gw.internet.online ? 'Online' : 'Offline'} · ${sim.keamanan.ringkasan.insidenAktif} insiden`}
         nada={gw.led.keamanan ? 'keamanan' : gw.mpu.status === 'HANG' ? 'aerasi' : 'teal'}
@@ -963,8 +1324,8 @@ function Awan3D({ sim, pos, label }) {
       <Label3D
         tampil={label}
         position={[0, 1.25, 0]}
-        judul={`Cloud ${sim.gateway.cloud.platform}`}
-        sub={online ? 'tersinkron' : `${sim.gateway.cloud.antrean} data antre`}
+        judul="Web Twin Gratis (Rp0)"
+        sub={online ? 'tanpa langganan · lokal UNO Q' : `100% lokal UNO Q · ${sim.gateway.cloud.antrean} antre`}
         nada={online ? 'limbah' : 'aerasi'}
       />
     </group>
@@ -1051,9 +1412,10 @@ function Langit({ sim }) {
   const elev = Math.sin(((jam - 6) / 12) * Math.PI);
   const siang = Math.max(0, elev);
   const awan = Math.max(0, Math.min(1, ko.awan ?? 0.2));
-  const langit = new THREE.Color('#163442')
-    .lerp(new THREE.Color('#C8E8EC'), Math.min(1, siang * 1.35 + 0.18))
-    .lerp(new THREE.Color('#8BA0A8'), awan * 0.42 * Math.max(0.3, siang));
+  const langit = useMemo(() => new THREE.Color(), []);
+  langit.copy(WARNA_LANGIT_MALAM)
+    .lerp(WARNA_LANGIT_SIANG, Math.min(1, siang * 1.35 + 0.18))
+    .lerp(WARNA_LANGIT_AWAN, awan * 0.42 * Math.max(0.3, siang));
   const sudut = ((jam - 6) / 12) * Math.PI;
   return (
     <>

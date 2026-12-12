@@ -145,11 +145,11 @@ export const MODUL_GW = {
   },
   gw_cloud_twin: {
     grup: 'periferal',
-    nama: 'Cloud Digital Twin & HP/Tablet Lokal',
-    peran: 'Vercel / Railway (.my.id) · Dual Online/Offline',
-    bus: 'HTTPS/WSS Secure MQTT Bridge (Online) · LAN WebSocket (Offline)',
-    fungsi: 'Menyajikan Web Digital Twin 3D, AI Prakiraan Cuaca, dan Pusat Notifikasi Terpadu dengan biaya cloud Rp0/bulan. Saat internet terputus, data disimpan di SQLite lokal lalu dikirim ulang bertahap.',
-    nilai: (fw) => (fw.mpuHang ? 'Menunggu MPU…' : fw.internetOnline ? 'Tersinkron · Rp0/bln' : `Mode Offline (${fw.cloudAntrean} antre)`),
+    nama: 'Web Digital Twin Gratis & HP/Tablet Lokal',
+    peran: 'Tanpa Langganan Cloud (Rp0/bln) · Dual Online/Offline',
+    bus: 'LAN WebSocket Lokal (Utama di UNO Q) · Mirror Web Gratis Opsional (Vercel/Railway)',
+    fungsi: 'Seluruh AI, MQTT, SQLite, dan kontrol berjalan 100% lokal di Arduino UNO Q 4GB tanpa biaya langganan cloud/API. Hosting web gratis (tier gratis Rp0/bln) opsional hanya untuk mirror pantauan jarak jauh saat internet aktif.',
+    nilai: (fw) => (fw.mpuHang ? 'Menunggu MPU…' : fw.internetOnline ? 'Mirror Gratis · Rp0/bln' : `100% Lokal UNO Q (${fw.cloudAntrean} antre)`),
     kamera: 'overview',
   },
 };

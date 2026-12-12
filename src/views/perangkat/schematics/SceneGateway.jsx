@@ -654,8 +654,8 @@ function PeriferalGateway({ fwRef, tftTex, dipilih, onPilih, onFeed, label, redu
         <Label
           tampil={label}
           posisi={[0, 0.34, -0.58]}
-          judul="Web Digital Twin (Cloud)"
-          sub={fw.mpuHang ? 'Menunggu MPU…' : fw.internetOnline ? 'Vercel/Railway · Rp0' : `OFFLINE · ${fw.cloudAntrean} antre`}
+          judul="Web Digital Twin (Rp0)"
+          sub={fw.mpuHang ? 'Menunggu MPU…' : fw.internetOnline ? 'Mirror gratis · tanpa langganan' : `100% Lokal UNO Q · ${fw.cloudAntrean} antre`}
           kecil
           nada={fw.mpuHang ? 'cleaning' : fw.internetOnline ? 'normal' : 'aerasi'}
         />

@@ -151,8 +151,8 @@ export default function GrafikGaris({
 
   const fmtX = formatX || (sumbuWaktu ? (t) => hariJam(t) : (x) => angka(x, 1));
 
-  // Rentang data untuk domain & desimal sumbu
-  const { yMin, yMaks, xMin, xMaks } = useMemo(() => {
+  // Rentang data untuk domain & desimal sumbu (selalu sertakan ambang/zona agar garis referensi tidak pernah keluar plot)
+  const { yMin, yMaks, xMin, xMaks, domainYFinal } = useMemo(() => {
     let a = Infinity, b = -Infinity;
     for (const d of olah) for (const s of seri) {
       const v = d[s.kunci];
@@ -161,12 +161,30 @@ export default function GrafikGaris({
         if (v > b) b = v;
       }
     }
-    return { yMin: a, yMaks: b, xMin: olah[0]?.[kunciX], xMaks: olah[olah.length - 1]?.[kunciX] };
+    let dom = domainY;
+    if (!dom && terhingga(a) && terhingga(b)) {
+      let lo = a;
+      let hi = b;
+      if (sertakanAmbang) {
+        for (const am of ambang) if (terhingga(am?.y)) { lo = Math.min(lo, am.y); hi = Math.max(hi, am.y); }
+        for (const z of zona) {
+          if (terhingga(z?.dari)) { lo = Math.min(lo, z.dari); hi = Math.max(hi, z.dari); }
+          if (terhingga(z?.sampai)) { lo = Math.min(lo, z.sampai); hi = Math.max(hi, z.sampai); }
+        }
+      }
+      const span = Math.max(1e-3, hi - lo);
+      const pad = span < 1e-2 ? Math.max(1, Math.abs(hi) * 0.2) : span * 0.12;
+      const bawah = lo >= 0 ? Math.max(0, lo - pad) : lo - pad;
+      const atas = hi + pad;
+      dom = [Math.floor(bawah * 100) / 100, Math.ceil(atas * 100) / 100];
+      if (dom[0] === dom[1]) dom = [dom[0], dom[1] + 1];
+    }
+    return { yMin: a, yMaks: b, xMin: olah[0]?.[kunciX], xMaks: olah[olah.length - 1]?.[kunciX], domainYFinal: dom || ['auto', 'auto'] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [olah, kunciSeri]);
+  }, [olah, kunciSeri, domainY, sertakanAmbang, ambang, zona]);
 
   const adaData = olah.length > 1 && terhingga(yMin);
-  const desY = desSumbu ?? desOtomatis((yMaks - yMin) || Math.abs(yMaks) * 0.1);
+  const desY = desSumbu ?? desOtomatis(((Array.isArray(domainYFinal) && terhingga(domainYFinal[1]) && terhingga(domainYFinal[0]) ? domainYFinal[1] - domainYFinal[0] : (yMaks - yMin))) || Math.abs(yMaks) * 0.1);
   const lintasHari = sumbuWaktu && terhingga(xMin) && xMaks - xMin > 86400 * 0.75;
   const ticks = sumbuWaktu && terhingga(xMin) ? tickWaktu(xMin, xMaks) : undefined;
   const formatTickX = sumbuWaktu
@@ -174,8 +192,7 @@ export default function GrafikGaris({
     : formatX || ((x) => angka(x, 1));
   const tampilLegenda = legenda ?? seri.length >= 2;
   const akhir = olah[olah.length - 1];
-  const luapan = sertakanAmbang ? 'extendDomain' : 'hidden';
-  const lebarY = Math.max(36, 14 + 7 * Math.max(angka(yMaks, desY).length, angka(yMin, desY).length));
+  const lebarY = Math.max(40, 14 + 7 * Math.max(angka(Array.isArray(domainYFinal) && terhingga(domainYFinal[1]) ? domainYFinal[1] : yMaks, desY).length, angka(Array.isArray(domainYFinal) && terhingga(domainYFinal[0]) ? domainYFinal[0] : yMin, desY).length));
 
   return (
     <figure className={`grafik ${className}`.trim()} aria-label={judul} style={{ margin: 0 }}>
@@ -261,7 +278,7 @@ export default function GrafikGaris({
                 allowDataOverflow
               />
               <YAxis
-                domain={domainY || ['auto', 'auto']}
+                domain={domainYFinal}
                 tickFormatter={(v) => angka(v, desY)}
                 width={lebarY}
                 axisLine={false}
@@ -277,7 +294,7 @@ export default function GrafikGaris({
                   fill={warnaNada(z.nada || 'normal').solid}
                   fillOpacity={0.08}
                   stroke="none"
-                  ifOverflow={luapan}
+                  ifOverflow="hidden"
                   label={z.label ? { value: z.label, position: 'insideTopLeft', fill: NETRAL.ink3, fontSize: 10.5 } : undefined}
                 />
               ))}
@@ -288,7 +305,7 @@ export default function GrafikGaris({
                   stroke={warnaNada(a.nada || 'cleaning').solid}
                   strokeDasharray="5 4"
                   strokeWidth={1.2}
-                  ifOverflow={luapan}
+                  ifOverflow="hidden"
                   label={a.label ? { value: a.label, position: 'insideTopRight', fill: NETRAL.ink2, fontSize: 10.5 } : undefined}
                 />
               ))}

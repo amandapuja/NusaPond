@@ -56,11 +56,12 @@
 .v-twin-cam-btn {
   border: 0; border-radius: var(--r-pil); cursor: pointer;
   padding: 5px 10px; font: 600 11.5px/1 var(--font-isi);
-  color: #d7ecf0; background: transparent; transition: background 0.16s, color 0.16s;
+  color: #d7ecf0; background: transparent;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
-.v-twin-cam-btn:hover { background: rgba(33, 151, 159, 0.26); color: #ffffff; }
+.v-twin-cam-btn:hover { background: rgba(33, 151, 159, 0.28); color: #ffffff; transform: translateY(-1px); }
 .v-twin-cam-btn[data-aktif='true'] {
-  background: var(--teal); color: #ffffff; box-shadow: 0 2px 8px rgba(0, 150, 155, 0.38);
+  background: var(--teal); color: #ffffff; box-shadow: 0 2px 10px rgba(0, 150, 155, 0.42);
 }
 .v-twin-tur-btn {
   display: inline-flex; align-items: center; gap: 6px;
@@ -70,9 +71,9 @@
   color: #ffffff;
   background: linear-gradient(135deg, var(--hijau), var(--toska));
   box-shadow: 0 3px 10px rgba(0, 150, 155, 0.35);
-  transition: filter 0.16s, transform 0.14s;
+  transition: filter 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
-.v-twin-tur-btn:hover { filter: brightness(1.07); }
+.v-twin-tur-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0, 150, 155, 0.45); }
 .v-twin-tur-btn[data-aktif='true'] {
   background: linear-gradient(135deg, #c93b2b, #9e2a2b);
   box-shadow: 0 3px 10px rgba(185, 45, 45, 0.38);
@@ -95,6 +96,7 @@
   border: 1px solid rgba(33, 151, 159, 0.45);
   box-shadow: 0 12px 28px rgba(4, 18, 24, 0.38);
   color: #eef8f9; display: grid; gap: 7px;
+  animation: naik-masuk 260ms var(--ease) both;
 }
 .v-twin-tur-atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .v-twin-tur-lencana { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

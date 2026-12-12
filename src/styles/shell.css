@@ -249,18 +249,16 @@
 .lonceng-badge[data-nada='cleaning'] { background: var(--st-cleaning); }
 .menu-catatan { margin: 0; padding: 0 12px 8px; font-size: var(--fs-2xs); color: var(--ink-3); }
 
-@media (max-width: 1519.98px) {
-  .chip-internet-sisa { display: none; }
-}
-@media (max-width: 1319.98px) {
+@media (max-width: 1679.98px) {
   .header { flex-wrap: wrap; row-gap: 8px; }
   .header-judul { order: 1; flex: 1 1 200px; }
   .header-aksi { order: 2; }
-  .header-status { order: 3; flex: 1 1 100%; justify-content: flex-start; padding-bottom: 2px; }
+  .header-status { order: 3; flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; overflow-x: visible; padding-bottom: 2px; }
 }
 @media (max-width: 1099.98px) {
+  .chip-internet-sisa { display: none; }
   .tombol-demo-teks { display: none; }
-  .chip-cuaca { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip-cuaca { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* ---------- Laci notifikasi ---------- */

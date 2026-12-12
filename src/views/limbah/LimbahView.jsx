@@ -3,7 +3,6 @@
 // penampang SVG animasi, alur 6 langkah FR-20, Max Cycle Detection,
 // grafik debit Q = F/K, tangki POC + float switch, pupuk padat, panen & jual B2B.
 // =============================================================
-import { useState } from 'react';
 import Kartu from '../../ui/Kartu.jsx';
 import Ikon from '../../ui/Ikon.jsx';
 import Lencana, { LencanaState } from '../../ui/Lencana.jsx';
@@ -34,12 +33,12 @@ function langkahAktif(L) {
   return [];
 }
 
-function Penampang({ L, demo = false }) {
+function Penampang({ L }) {
   const c = L.corong;
   const isi = Math.min(1, c.isiPersen / 100);
   const keranjang = Math.min(1, c.keranjangPersen / 100);
   const katup = L.katupBawah.posisi;
-  const mengalir = L.debit.lpmAktual > 0.05 || demo;
+  const mengalir = L.debit.lpmAktual > 0.05;
   const poc = Math.min(1, L.tangkiPoc.isiL / L.tangkiPoc.kapasitasL);
   const padat = Math.min(1, L.pupukPadat.wadahKg / 40);
   // corong: atas y=40 (lebar 80..280), saringan y=190, leher 165..195
@@ -57,7 +56,7 @@ function Penampang({ L, demo = false }) {
       {/* pipa masuk dari bottom drain kolam */}
       <path d="M 0 30 H 120 V 46" className="v-limbah-pipa" />
       <text x="6" y="22" className="v-limbah-teks">dari bottom drain kolam</text>
-      {(demo || (L.state === 'PENGENDAPAN' && L.timer < 120)) && <circle cx="120" cy="40" r="4" className="v-limbah-tetes" />}
+      {L.state === 'PENGENDAPAN' && L.timer < 120 && <circle cx="120" cy="40" r="4" className="v-limbah-tetes" />}
       {/* cairan di corong */}
       {isi > 0.005 && <polygon points={`${ca.kiri},${yCair} ${ca.kanan},${yCair} 195,190 165,190`} fill="url(#vl-cair)" opacity="0.85" />}
       {/* endapan di atas saringan */}
@@ -70,19 +69,20 @@ function Penampang({ L, demo = false }) {
       {/* pengaduk */}
       <line x1="180" y1="10" x2="180" y2="170" className="v-limbah-poros" />
       <rect x="168" y="2" width="24" height="14" rx="3" className="v-limbah-motor" />
-      <g className="v-limbah-baling" data-aktif={(L.pengaduk.aktif || demo) ? 'true' : 'false'} data-demo={demo ? 'true' : undefined} style={{ transformOrigin: '180px 170px' }}>
+      <g className="v-limbah-baling" data-aktif={L.pengaduk.aktif ? 'true' : 'false'} style={{ transformOrigin: '180px 170px' }}>
         <ellipse cx="180" cy="170" rx="24" ry="5" />
       </g>
       <text x="198" y="12" className="v-limbah-teks">stirrer {L.pengaduk.aktif ? `${angka(L.pengaduk.rpm, 0)} rpm` : 'diam'}</text>
       {/* katup bawah */}
       <g transform="translate(180 222)">
         <circle r="11" className="v-limbah-katup" data-buka={katup > 0.5 ? 'true' : 'false'} />
-        <line x1={-8 * Math.cos(katup * Math.PI / 2)} y1={-8 * Math.sin(katup * Math.PI / 2)} x2={8 * Math.cos(katup * Math.PI / 2)} y2={8 * Math.sin(katup * Math.PI / 2)} className="v-limbah-katup-bilah" data-demo={demo ? 'true' : undefined} />
+        <line x1={-8 * Math.cos(katup * Math.PI / 2)} y1={-8 * Math.sin(katup * Math.PI / 2)} x2={8 * Math.cos(katup * Math.PI / 2)} y2={8 * Math.sin(katup * Math.PI / 2)} className="v-limbah-katup-bilah" />
       </g>
       <text x="198" y="226" className="v-limbah-teks">ball valve {katup > 0.95 ? 'BUKA' : katup < 0.05 ? 'TUTUP' : 'bergerak'}</text>
       {/* jalur keluaran + waterflow */}
       <path d="M 180 233 V 262 H 400 V 228" className="v-limbah-pipa" />
       {mengalir && <path d="M 180 233 V 262 H 400 V 228" className="v-limbah-aliran" />}
+      {mengalir && <path d="M 120 44 C 132 92, 152 136, 178 170" className="v-limbah-aliran" />}
       <g transform="translate(290 262)">
         <rect x="-26" y="-13" width="52" height="26" rx="6" className="v-limbah-flow" />
         <text y="4" textAnchor="middle" className="v-limbah-teks-flow">{angka(L.debit.lpm, 1)} L/m</text>
@@ -106,7 +106,6 @@ function Penampang({ L, demo = false }) {
 }
 
 export default function LimbahView({ sim, aksi }) {
-  const [demo, setDemo] = useState(true);
   const L = sim.limbah;
   const R = L.ringkasan();
   const aktif = langkahAktif(L);
@@ -133,11 +132,11 @@ export default function LimbahView({ sim, aksi }) {
 
       <div className="v-limbah-dua">
         <Kartu judul="Penampang unit corong (Gambar 3)" sub={R.layar} ikon="corong" nada={R.nada}>
-          <Penampang L={L} demo={demo} />
+          <Penampang L={L} />
           <div className="v-limbah-demo">
-            <span>{demo ? 'Ilustrasi alur aktif — angka tetap dari simulasi.' : 'Ilustrasi alur dihentikan.'}</span>
-            <Tombol ukuran="kecil" varian={demo ? 'hantu' : 'utama'} ikon={demo ? 'pause' : 'play'} onClick={() => setDemo((v) => !v)}>
-              {demo ? 'Hentikan ilustrasi' : 'Jalankan ilustrasi'}
+            <span>Animasi mengikuti state simulasi: cairan, endapan, debit, dan katup bergerak sesuai proses nyata.</span>
+            <Tombol ukuran="kecil" varian="utama" ikon="play" onClick={() => { const r = sim.skenario('mampetParah'); aksi.toast({ level: 'aman', judul: 'Siklus filtrasi dijalankan', isi: r?.pesan || 'Endapan menutup pori saringan — amati alur, katup, dan pengaduk.' }); aksi.segarkan(); }}>
+              Jalankan siklus filtrasi
             </Tombol>
           </div>
         </Kartu>

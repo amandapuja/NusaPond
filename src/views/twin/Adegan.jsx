@@ -594,6 +594,31 @@ function CincinIsolasi({ aktif, r }) {
   );
 }
 
+// ---------- Tiang wiremesh (instanced: 16 mesh → 1 draw call) ----------
+function TiangCincin({ tiang, r, tinggiDinding }) {
+  const ref = useRef();
+  const tmp = useMemo(() => new THREE.Object3D(), []);
+  useEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    tiang.forEach((a, i) => {
+      tmp.position.set(Math.cos(a) * (r + 0.04), tinggiDinding / 2, Math.sin(a) * (r + 0.04));
+      tmp.rotation.set(0, 0, 0);
+      tmp.scale.set(1, 1, 1);
+      tmp.updateMatrix();
+      m.setMatrixAt(i, tmp.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [tiang, r, tinggiDinding, tmp]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, tiang.length)]}>
+      <cylinderGeometry args={[0.022, 0.022, tinggiDinding, 6]} />
+      <meshStandardMaterial color="#cfd8dc" metalness={0.65} roughness={0.32} />
+    </instancedMesh>
+  );
+}
+
 // ---------- Kolam Lingkaran (Bundar Terpal Cekung) ----------
 function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
   const r = radiusKolam(k);
@@ -630,12 +655,7 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
             <meshStandardMaterial color="#cfd8dc" metalness={0.65} roughness={0.32} />
           </mesh>
         ))}
-        {tiang.map((a) => (
-          <mesh key={a} position={[Math.cos(a) * (r + 0.04), tinggiDinding / 2, Math.sin(a) * (r + 0.04)]}>
-            <cylinderGeometry args={[0.022, 0.022, tinggiDinding, 6]} />
-            <meshStandardMaterial color="#cfd8dc" metalness={0.65} roughness={0.32} />
-          </mesh>
-        ))}
+        <TiangCincin tiang={tiang} r={r} tinggiDinding={tinggiDinding} />
         <mesh position-y={tinggiDinding + 0.03} rotation-x={Math.PI / 2}>
           <torusGeometry args={[r + 0.02, 0.06, 10, 64]} />
           <meshStandardMaterial color={warnaCincin} emissive={warnaCincin} emissiveIntensity={terkunci ? 0.65 : 0.35} roughness={0.35} />

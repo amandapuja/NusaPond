@@ -210,16 +210,22 @@ export default function PermukaanAir({ k, r, tinggiAir, warna, segmen = 56 }) {
       new THREE.ShaderMaterial({
         vertexShader: VERTEX_SHADER,
         fragmentShader: FRAGMENT_SHADER,
-        uniforms: {
-          uTime: { value: 0 },
-          uAmp: { value: 0.012 },
-          uRiak: { value: 0.5 },
-          uRadius: { value: Math.max(0.05, r) },
-          uWarna: { value: new THREE.Color(warna && warna.isColor ? warna : warna || WARNA_DASAR) },
-          uSilau: { value: new THREE.Color(SILAU_DASAR) },
-          uPusaran: { value: 0.28 },
-          uOpasitas: { value: 0.9 },
-        },
+        // Uniform fog WAJIB digabung: tanpanya three memanggil
+        // refreshFogUniforms() dan mengakses uniforms.fogColor.value yang
+        // undefined -> TypeError tiap frame.
+        uniforms: THREE.UniformsUtils.merge([
+          THREE.UniformsLib.fog,
+          {
+            uTime: { value: 0 },
+            uAmp: { value: 0.012 },
+            uRiak: { value: 0.5 },
+            uRadius: { value: Math.max(0.05, r) },
+            uWarna: { value: new THREE.Color(warna && warna.isColor ? warna : warna || WARNA_DASAR) },
+            uSilau: { value: new THREE.Color(SILAU_DASAR) },
+            uPusaran: { value: 0.28 },
+            uOpasitas: { value: 0.9 },
+          },
+        ]),
         transparent: true,
         side: THREE.DoubleSide,
         fog: true,

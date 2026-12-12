@@ -6,9 +6,9 @@
 
 .v-limbah-svg { width: 100%; height: auto; display: block; }
 .v-limbah-pipa { fill: none; stroke: #9DB3B5; stroke-width: 9; stroke-linejoin: round; }
-.v-limbah-aliran { fill: none; stroke: #5FB4BB; stroke-width: 4; stroke-dasharray: 8 10; animation: vl-alir 0.8s linear infinite; }
+.v-limbah-aliran { fill: none; stroke: #5FB4BB; stroke-width: 4; stroke-dasharray: 8 10; animation: vl-alir 2.4s linear infinite; }
 @keyframes vl-alir { to { stroke-dashoffset: -18; } }
-.v-limbah-tetes { fill: #7A8F5A; animation: vl-tetes 0.9s ease-in infinite; }
+.v-limbah-tetes { fill: #7A8F5A; animation: vl-tetes 1.9s ease-in infinite; }
 @keyframes vl-tetes { from { transform: translateY(0); opacity: 1; } to { transform: translateY(60px); opacity: 0; } }
 .v-limbah-dinding { fill: none; stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; }
 .v-limbah-lumpur { fill: #5B4A32; opacity: 0.92; }
@@ -16,7 +16,7 @@
 .v-limbah-poros { stroke: var(--ink-3); stroke-width: 3; }
 .v-limbah-motor { fill: var(--biru); }
 .v-limbah-baling ellipse { fill: var(--teal); opacity: 0.9; }
-.v-limbah-baling[data-aktif='true'] { animation: vl-putar 0.6s linear infinite; }
+.v-limbah-baling[data-aktif='true'] { animation: vl-putar 1.8s linear infinite; }
 @keyframes vl-putar { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.15); } 100% { transform: scaleX(1); } }
 .v-limbah-katup { fill: var(--st-cleaning-bg); stroke: var(--st-cleaning); stroke-width: 3; }
 .v-limbah-katup[data-buka='true'] { fill: var(--st-normal-bg); stroke: var(--st-normal); }

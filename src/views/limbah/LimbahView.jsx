@@ -60,19 +60,38 @@ function Penampang({ L }) {
       {/* cairan di corong */}
       {isi > 0.005 && <polygon points={`${ca.kiri},${yCair} ${ca.kanan},${yCair} 195,190 165,190`} fill="url(#vl-cair)" opacity="0.85" />}
       {/* endapan di atas saringan */}
-      {keranjang > 0.01 && <polygon points={`${lu.kiri},${190 - tinggiLumpur} ${lu.kanan},${190 - tinggiLumpur} 195,190 165,190`} className="v-limbah-lumpur" />}
+      {keranjang > 0.01 && (
+        <g data-aduk={L.pengaduk.aktif ? 'true' : 'false'}>
+          {Array.from({ length: 6 }, (_, i) => {
+            const f0 = i / 6;
+            const f1 = (i + 1) / 6;
+            const xa = lu.kiri + (lu.kanan - lu.kiri) * f0;
+            const xb = lu.kiri + (lu.kanan - lu.kiri) * f1;
+            const xc = 165 + 30 * f1;
+            const xd = 165 + 30 * f0;
+            return (
+              <polygon
+                key={i}
+                points={`${xa},${190 - tinggiLumpur} ${xb},${190 - tinggiLumpur} ${xc},190 ${xd},190`}
+                className="v-limbah-lumpur v-limbah-lumpur-pecah"
+                style={{ '--d': `${i * 0.11}s`, '--arah': i % 2 ? 1 : -1 }}
+              />
+            );
+          })}
+        </g>
+      )}
       {/* dinding corong */}
       <path d="M 80 40 L 165 190 V 210 M 280 40 L 195 190 V 210" className="v-limbah-dinding" />
       {/* saringan / keranjang */}
       <line x1="150" y1="190" x2="210" y2="190" className="v-limbah-saringan" />
-      <text x="214" y="186" className="v-limbah-teks">saringan stainless · keranjang {angka(c.keranjangPersen, 0)}%</text>
+      <text x="14" y="214" className="v-limbah-teks">saringan stainless · keranjang {angka(c.keranjangPersen, 0)}%</text>
       {/* pengaduk */}
       <line x1="180" y1="10" x2="180" y2="170" className="v-limbah-poros" />
       <rect x="168" y="2" width="24" height="14" rx="3" className="v-limbah-motor" />
       <g className="v-limbah-baling" data-aktif={L.pengaduk.aktif ? 'true' : 'false'} style={{ transformOrigin: '180px 170px' }}>
         <ellipse cx="180" cy="170" rx="24" ry="5" />
       </g>
-      <text x="198" y="12" className="v-limbah-teks">stirrer {L.pengaduk.aktif ? `${angka(L.pengaduk.rpm, 0)} rpm` : 'diam'}</text>
+      <text x="196" y="28" className="v-limbah-teks">stirrer {L.pengaduk.aktif ? `${angka(L.pengaduk.rpm, 0)} rpm` : 'diam'}</text>
       {/* katup bawah */}
       <g transform="translate(180 222)">
         <circle r="11" className="v-limbah-katup" data-buka={katup > 0.5 ? 'true' : 'false'} />
@@ -100,7 +119,8 @@ function Penampang({ L }) {
       <rect x="480" y={308 - 54 * padat} width="62" height={54 * padat} className="v-limbah-padat" />
       <text x="510" y="242" textAnchor="middle" className="v-limbah-teks-kuat">Pupuk padat</text>
       <text x="510" y="326" textAnchor="middle" className="v-limbah-teks">{angka(L.pupukPadat.wadahKg, 1)} kg</text>
-      <text x="20" y="320" className="v-limbah-teks">Isi corong {angka(c.isiL, 0)} / {angka(c.kapasitasL, 0)} L · padatan tertahan {angka(c.padatanTotalKg, 2)} kg · sumbatan {angka(100 * c.sumbatan, 0)}%</text>
+      <text x="14" y="314" className="v-limbah-teks">Isi corong {angka(c.isiL, 0)} / {angka(c.kapasitasL, 0)} L · padatan {angka(c.padatanTotalKg, 2)} kg</text>
+      <text x="14" y="326" className="v-limbah-teks">sumbatan saringan {angka(100 * c.sumbatan, 0)}%</text>
     </svg>
   );
 }
@@ -138,9 +158,9 @@ export default function LimbahView({ sim, aksi }) {
             <Tombol ukuran="kecil" varian="utama" ikon="play" onClick={() => {
               // Percepatan simulasi diturunkan dulu supaya tahapan siklus terbaca,
               // bukan melompat dalam 4 detik.
-              aksi.aturKecepatan?.(10);
+              aksi.aturKecepatan?.(25);
               const r = sim.skenario('mampetParah');
-              aksi.toast({ level: 'aman', judul: 'Siklus filtrasi dijalankan (10× diperlambat)', isi: r?.pesan || 'Endapan menutup pori saringan — amati alur, katup, dan pengaduk.' });
+              aksi.toast({ level: 'aman', judul: 'Siklus filtrasi dijalankan (25× agar tahapan terbaca)', isi: r?.pesan || 'Endapan menutup pori saringan — amati alur, katup, dan pengaduk.' });
               aksi.segarkan();
             }}>
               Jalankan siklus filtrasi

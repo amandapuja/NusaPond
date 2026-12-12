@@ -49,3 +49,11 @@
 @media (max-width: 719.98px) { .v-limbah-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .v-limbah-demo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: var(--fs-xs); color: var(--ink-3); }
+
+/* Saat pengaduk aktif, bongkah endapan terangkat & pecah */
+.v-limbah-lumpur-pecah { transform-box: fill-box; transform-origin: center; }
+g[data-aduk='true'] .v-limbah-lumpur-pecah { animation: vl-pecah 1.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+@keyframes vl-pecah {
+  from { transform: translateY(0) rotate(0deg) scaleY(1); opacity: 0.92; }
+  to   { transform: translateY(calc(-3px * var(--arah, 1))) rotate(calc(7deg * var(--arah, 1))) scaleY(0.72); opacity: 0.62; }
+}

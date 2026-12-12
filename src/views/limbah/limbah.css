@@ -54,6 +54,6 @@
 .v-limbah-lumpur-pecah { transform-box: fill-box; transform-origin: center; }
 g[data-aduk='true'] .v-limbah-lumpur-pecah { animation: vl-pecah 1.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
 @keyframes vl-pecah {
-  from { transform: translateY(0) rotate(0deg) scaleY(1); opacity: 0.92; }
-  to   { transform: translateY(calc(-3px * var(--arah, 1))) rotate(calc(7deg * var(--arah, 1))) scaleY(0.72); opacity: 0.62; }
+  from { transform: translateY(0) rotate(0deg) scaleY(1); opacity: 0.94; }
+  to   { transform: translateY(calc(-7px * var(--arah, 1))) rotate(calc(14deg * var(--arah, 1))) scaleY(0.55); opacity: 0.55; }
 }

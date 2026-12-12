@@ -65,10 +65,11 @@ function Penampang({ L }) {
           {Array.from({ length: 6 }, (_, i) => {
             const f0 = i / 6;
             const f1 = (i + 1) / 6;
-            const xa = lu.kiri + (lu.kanan - lu.kiri) * f0;
-            const xb = lu.kiri + (lu.kanan - lu.kiri) * f1;
-            const xc = 165 + 30 * f1;
-            const xd = 165 + 30 * f0;
+            const celah = 2.2; // jarak antar bongkah agar terlihat terpisah
+            const xa = lu.kiri + (lu.kanan - lu.kiri) * f0 + celah;
+            const xb = lu.kiri + (lu.kanan - lu.kiri) * f1 - celah;
+            const xc = 165 + 30 * f1 - celah;
+            const xd = 165 + 30 * f0 + celah;
             return (
               <polygon
                 key={i}

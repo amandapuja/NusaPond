@@ -457,7 +457,7 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
   const tolakTerakhir = useRef(k.stat?.tolakManual || 0);
   const waktuTolak = useRef(-9);
 
-  const N = 44;
+  const N = 60;
   const data = useMemo(() => ({
     pos: new Float32Array(N * 3),
     f: Float32Array.from({ length: N }, () => Math.random()),
@@ -475,7 +475,7 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
       if (aktif) {
         const atas = pFeeder[1] - 0.25;
         for (let i = 0; i < N; i++) {
-          data.f[i] = (data.f[i] + dt * 1.15) % 1;
+          data.f[i] = (data.f[i] + dt * 1.0) % 1;
           const f = data.f[i];
           const sebar = 0.20 + 0.55 * f;
           data.pos[i * 3] = pFeeder[0] * (1 - f * 0.30) + Math.sin(i * 1.7) * sebar;
@@ -525,7 +525,7 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
       {/* Pelet pakan */}
       <points ref={peletRef}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[data.pos, 3]} /></bufferGeometry>
-        <pointsMaterial size={0.135} color="#C8883A" transparent opacity={0.95} depthWrite={false} />
+        <pointsMaterial size={0.2} color="#D9A05B" transparent opacity={0.98} depthWrite={false} sizeAttenuation />
       </points>
       {/* Gembok 3D Safety Interlock */}
       <group ref={gembokRef} position={[pFeeder[0], pFeeder[1] + 0.68, pFeeder[2]]} visible={false}>

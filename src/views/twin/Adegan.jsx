@@ -458,6 +458,7 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
   const waktuTolak = useRef(-9);
 
   const N = 60;
+  const dummy = useMemo(() => new THREE.Object3D(), []);
   const data = useMemo(() => ({
     pos: new Float32Array(N * 3),
     f: Float32Array.from({ length: N }, () => Math.random()),
@@ -484,7 +485,12 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
           data.pos[i * 3 + 1] = Math.max(tinggiAir - 0.02, y);
           data.pos[i * 3 + 2] = pFeeder[2] * (1 - f * 0.30) + Math.cos(i * 1.7) * sebar;
         }
-        g.geometry.attributes.position.needsUpdate = true;
+        for (let i = 0; i < N; i++) {
+          dummy.position.set(data.pos[i * 3], data.pos[i * 3 + 1], data.pos[i * 3 + 2]);
+          dummy.updateMatrix();
+          g.setMatrixAt(i, dummy.matrix);
+        }
+        g.instanceMatrix.needsUpdate = true;
       }
     }
 
@@ -522,11 +528,11 @@ function AutoFeeder3D({ k, terkunci, pFeeder, tinggiAir }) {
         <cylinderGeometry args={[0.3, 0.11, 0.48, 18]} />
         <meshStandardMaterial color={k.akt.servo ? PALET.hijau : '#eceff1'} metalness={0.3} roughness={0.35} />
       </mesh>
-      {/* Pelet pakan */}
-      <points ref={peletRef}>
-        <bufferGeometry><bufferAttribute attach="attributes-position" args={[data.pos, 3]} /></bufferGeometry>
-        <pointsMaterial size={0.2} color="#D9A05B" transparent opacity={0.98} depthWrite={false} sizeAttenuation />
-      </points>
+      {/* Pelet pakan (instanced sphere: terbaca sebagai butiran, 1 draw call) */}
+      <instancedMesh ref={peletRef} args={[undefined, undefined, N]} frustumCulled={false} visible={false}>
+        <sphereGeometry args={[0.055, 6, 5]} />
+        <meshStandardMaterial color="#D9A05B" roughness={0.75} emissive="#6b4419" emissiveIntensity={0.35} />
+      </instancedMesh>
       {/* Gembok 3D Safety Interlock */}
       <group ref={gembokRef} position={[pFeeder[0], pFeeder[1] + 0.68, pFeeder[2]]} visible={false}>
         <RoundedBox args={[0.34, 0.28, 0.14]} radius={0.04} position-y={-0.06}>

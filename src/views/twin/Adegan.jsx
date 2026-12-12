@@ -1160,7 +1160,7 @@ export default function Adegan({ sim, tick, idKolam, onPilih, label = true, foku
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <Canvas
-        camera={{ position: awal.pos, fov: 44, near: 0.5, far: 800 }}
+        camera={{ position: awal.pos, fov: 44, near: 0.5, far: 1500 }}
         dpr={1}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         data-tick={tick}

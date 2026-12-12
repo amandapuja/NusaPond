@@ -8,12 +8,13 @@
 // aliran pipa drain → corong pengaduk limbah → tangki POC, karantina siber,
 // hujan/cuaca, kamera fly-to tur, dan label 3D proyeksi murni (bebas error React 19).
 // =============================================================
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, memo, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { PALET, RAMP, STATUS } from '../../ui/warna.js';
 import { INFO_STATE } from '../../sim/konstanta.js';
+import { PenyesuaiAdaptif, kualitasSaatIni } from '../../graphics/adaptif.js';
 
 const AIR_DASAR = new THREE.Color(PALET.teal);
 const WARNA_STATE = {
@@ -77,13 +78,14 @@ function ProyektorLabelTwin({ reg }) {
       const el = item.dom;
       const grp = item.groupRef?.current;
       if (!el) return;
-      if (!item.tampil || !grp) { el.style.display = 'none'; return; }
+      const sembunyi = () => { if (item._disp !== 'none') { el.style.display = 'none'; item._disp = 'none'; } };
+      if (!item.tampil || !grp) { sembunyi(); return; }
       grp.getWorldPosition(vec);
       vec.project(camera);
-      if (vec.z < -1 || vec.z > 1) { el.style.display = 'none'; return; }
+      if (vec.z < -1 || vec.z > 1) { sembunyi(); return; }
       const x = vec.x * hw + hw;
       const y = -vec.y * hh + hh;
-      el.style.display = 'grid';
+      if (item._disp !== 'grid') { el.style.display = 'grid'; item._disp = 'grid'; }
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     });
   });
@@ -736,27 +738,29 @@ function Kolam3D({ sim, k, pos, terpilih, onPilih, label }) {
 
 // ---------- Pipa Drain → Unit Pemisah Limbah (Multi-Partikel Mengalir) ----------
 function PipaDrain({ k, dari, ke }) {
+  const x1 = dari[0]; const z1 = dari[1]; const x2 = ke[0]; const z2 = ke[1];
   const kurva = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(dari[0], 0.08, dari[1]),
-    new THREE.Vector3(dari[0] * 0.6 + ke[0] * 0.4, 0.08, dari[1] * 0.4 + ke[1] * 0.6),
-    new THREE.Vector3(ke[0], 0.08, ke[1] - 1.2),
-    new THREE.Vector3(ke[0], 3.4, ke[1] - 0.6),
-  ]), [dari, ke]);
+    new THREE.Vector3(x1, 0.08, z1),
+    new THREE.Vector3(x1 * 0.6 + x2 * 0.4, 0.08, z1 * 0.4 + z2 * 0.6),
+    new THREE.Vector3(x2, 0.08, z2 - 1.2),
+    new THREE.Vector3(x2, 3.4, z2 - 0.6),
+  ]), [x1, z1, x2, z2]);
   const geo = useMemo(() => new THREE.TubeGeometry(kurva, 44, 0.075, 8, false), [kurva]);
   useEffect(() => () => geo.dispose(), [geo]);
 
   const N = 10;
   const partikel = useRef([]);
   const uRef = useRef(0);
+  const titikTmp = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, dt) => {
     const on = Boolean(k.akt.drain);
     if (on) uRef.current = (uRef.current + dt * 0.42) % 1;
     partikel.current.forEach((m, i) => {
       if (!m) return;
-      m.visible = on;
+      if (m.visible !== on) m.visible = on;
       if (!on) return;
-      const p = kurva.getPointAt((uRef.current + i / N) % 1);
-      m.position.copy(p);
+      kurva.getPointAt((uRef.current + i / N) % 1, titikTmp);
+      m.position.copy(titikTmp);
     });
   });
 
@@ -1091,11 +1095,12 @@ export default function Adegan({ sim, tick, idKolam, onPilih, label = true, foku
     <div style={{ position: 'absolute', inset: 0 }}>
       <Canvas
         camera={{ position: awal.pos, fov: 44 }}
-        dpr={[1, 1.75]}
+        dpr={1}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         data-tick={tick}
       >
         <KonteksLabel.Provider value={labelReg}>
+          <PenyesuaiAdaptif />
           <Langit sim={sim} />
           <Tanah />
           <AwanLangit sim={sim} />

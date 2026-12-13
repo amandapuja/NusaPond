@@ -1,6 +1,6 @@
 # NusaPond— Web Digital Twin Akuakultur Cerdas (KLIKSTART 4.0)
 
-> “AquaSentra” hanya nama kerja (lihat `src/config/brand.js`). Kebutuhan dari `docs/PRD.txt`, kontrak teknis di `docs/SPEC.md`.
+> “NusaPond” hanya nama kerja (lihat `src/config/brand.js`). Kebutuhan dari `docs/PRD.txt`, kontrak teknis di `docs/SPEC.md`.
 
 Simulasi deterministik (seed) klaster tambak udang/ikan dengan 5 pilar demo PRD Tahap 2:
 Digital Twin 3D · Safety Interlock pakan 3 lapis · Smart Security Gateway · Unit pemisah limbah anti-mampet · AI Prakiraan Cuaca.

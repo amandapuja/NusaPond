@@ -231,10 +231,18 @@ export class Simulator {
     const dt = INTERVAL.LANGKAH_DTK;
     this._sisa += Math.max(0, detik);
     let n = 0;
+    // Anggaran waktu: pada kecepatan timelapse (7200x/36000x) satu panggilan
+    // bisa >1 s dan membekukan UI. Sisa langkah TIDAK dibuang: tetap di
+    // _sisa dan dilanjutkan pada panggilan berikutnya, urutan langkah sama
+    // sehingga hasil deterministik tidak berubah.
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const ANGGARAN_MS = 12;
     while (this._sisa >= dt) {
       this.langkah(dt);
       this._sisa -= dt;
       n++;
+      const kini = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (kini - t0 >= ANGGARAN_MS) break;
     }
     if (n) this.versi++;
   }
